@@ -1,490 +1,192 @@
-// --- CONFIGURAÇÃO DO SUPABASE ---
+// =====================================================================
+//  VIRAL STREAMER: FROM BEDROOM TO PLANET
+//  Lógica do jogo. Os textos estão em lang.js, as imagens em img/.
+// =====================================================================
+
+// --- CONFIGURAÇÃO DO SUPABASE (save online) ---
 const SUPABASE_URL = 'https://vbwqhhqvvyebebsfldpm.supabase.co';
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZid3FoaHF2dnllYmVic2ZsZHBtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA3MTEzOTYsImV4cCI6MjEwNjI4NzM5Nn0.iBgSTsBZYHdawgFsfMlpb_YNyEVOe-jFvlZkazRzak0';
-const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+let supabaseClient = null;
+try {
+    // Se não houver internet, o jogo continua a funcionar só com o save local.
+    if (window.supabase) supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+} catch (e) { supabaseClient = null; }
 
-const AVATAR_IMAGES = {
-    Masculino: "https://www.esafety.gov.au/sites/default/files/2023-01/esafety-online-streaming_thumb.jpg",
-    Feminino: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTgxXQILc3wjjftJ6d8NhS93fypBisSWcSd25omE6jME68VKzGeXT_Qyvg&s=10",
-    Outro: "https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=800&q=80"
-};
+const SAVE_KEY = 'viral_streamer_save_v11';
+const OLD_SAVE_KEY = 'viral_streamer_v10_save';
 
-// --- DICIONÁRIO MULTI-IDIOMA SEM MISTURAS DE TRADUÇÃO (PT / EN) ---
-const i18n = {
-    pt: {
-        liveBadge: "● AO VIVO",
-        subs: "Inscritos",
-        totalViews: "Views Acumuladas",
-        vps: "Views / Segundo",
-        streaming: "🎮 A transmitir:",
-        recTitle: "RECORD / LIVE",
-        recSub: "CLICA PARA GERAR VIEWS",
-        viralBanner: "🚀 VÍDEO VIRAL! VIEWS 5X (30s)",
-        chatHeader: "💬 Chat da Live",
-        welcomeChat: "Bem-vindos à live!",
-        interactFansBtn: "💬 Interagir com os Fãs",
-        donationsTitle: "💰 Donativos & Saldo",
-        newsTitle: "📰 Notícias do Streamer",
-        eventsSubtext: "Gasta views para participar em eventos interativos e ganhar bónus de subscritores!",
-        toastHeader: "CONQUISTA DESBLOQUEADA!",
-        titleUpgrades: "⚡ Equipamentos & Equipas",
-        titleAchievements: "🏆 Conquistas",
-        sfxBtn: "🔊 Efeitos:",
-        musicBtn: "🎵 Música:",
-        editProfileBtn: "👤 Editar Perfil",
-        saveBtn: "💾 Guardar Jogo",
-        resetBtn: "🔄 Reiniciar Progresso",
-        on: "LIGADO",
-        off: "DESLIGADO",
-        level: "Nível",
-        buyBtnText: "Comprar",
-        participateText: "🎬 Participar",
-        joinText: "💬 Participar",
-        totalProgress: "Progresso Total:",
-        confirmReset: "Queres mesmo reiniciar todo o teu império de streaming?",
-        savedAlert: "Jogo guardado com sucesso!",
-        titleStream: "📹 Ecrã de Transmissão",
-        tabEvents: "🤝 Eventos & Colabs",
-        tabAchievements: "🏆 Conquistas",
-        bonusUpTo: "💥 Bónus até",
-        yearsOld: "anos",
-        subsAbbrev: "Subs",
-        loginTitle: "🎮 Criar Canal de Stream",
-        loginSubtitle: "Configura a tua identidade para começar a transmitir!",
-        labelName: "Nome do Streamer / Canal",
-        labelGender: "Sexo do Avatar",
-        optFemale: "Feminino ♀",
-        optMale: "Masculino ♂",
-        labelAge: "Idade",
-        labelContent: "Tipo de Conteúdo",
-        optGames: "Games / Jogos",
-        optJustChatting: "Just Chatting / Conversa",
-        btnStartCareer: "🚀 Iniciar Carreira de Streamer",
-        navStudio: "Estúdio",
-        navLife: "Vida Pessoal",
-        navMerch: "Loja Merch",
-        navMarketing: "Marketing",
-        reqLife: "🔒 Requer 500 Subs",
-        reqMerch: "🔒 Requer 10.000 Subs",
-        reqMarketing: "🔒 Requer 100.000 Subs",
-        titleHouses: "🏠 Casas & Imóveis",
-        titleCars: "🏎️ Carros & Veículos",
-        titleLifestyle: "❤️ Encontros & Vida Social",
-        titleMerch: "👕 Lançar Produtos de Merchandising (€/s)",
-        subtextMerch: "Gasta Euros para criar a tua marca de roupa e gerar rendimento passivo!",
-        titleMarketing: "📢 Campanhas de Anúncios & Patrocínios",
-        subtextMarketing: "Investe em publicidade e ganha bónus temporários massivos de Views!",
-        labelMoneyTitle: "Saldo (€)",
-        cooldownWait: "Aguarde",
-        plaqueBronze: "Placa de Bronze",
-        plaqueSilver: "Placa de Prata",
-        plaqueGold: "Placa de Ouro",
-        plaqueDiamond: "Placa de Diamante",
-        plaqueDark: "Placa de Matéria Escura",
-        plaqueUnlockedHeader: "APRESENTADO A",
-        plaqueHeaderTitle: "🎉 PARABÉNS! GANHASTE A",
-        plaqueSubtextText: "A tua comunidade continua a crescer!",
-        plaqueCategoryDesc: "POR ULTRAPASSAR {subs} SUBSCRITORES",
-        plaqueCloseBtn: "✨ Continuar a Transmitir",
-        bannerLife: "🏡 Mansão & Estilo de Vida",
-        bannerMerch: "👕 Armazém Oficial de Merchandising",
-        bannerMarketing: "📢 Agência de Marketing & Publicidade",
-        ranks: [
-            { title: '📍 Quarto da Mãe' },
-            { title: '🏠 Sótão Gamer' },
-            { title: '🎙️ Estúdio Neon' },
-            { title: '🏙️ Penthouse Streamer' },
-            { title: '🚀 Estação Espacial' }
-        ],
-        upgrades: [
-            { name: '💻 Teclado Mecânico RGB', desc: '+1 View/clique' },
-            { name: '🎙️ Microfone de Lapela', desc: '+1 View/seg' },
-            { name: '💡 Ring Light Profissional', desc: '+8 Views/seg' },
-            { name: '🎬 Editor de Vídeo Pago', desc: '+45 Views/seg' },
-            { name: '🪑 Cadeira Gamer Pro', desc: '+200 Views/seg' },
-            { name: '⚡ Patrocínio Energético', desc: '+1.100 Views/seg' },
-            { name: '🖥️ Supercomputador RGC', desc: '+6.000 Views/seg' }
-        ],
-        houses: [
-            { name: '🏠 Sótão Gamer', desc: '+10% retenção de subs', cost: 500 },
-            { name: '🎙️ Estúdio Neon Moderno', desc: '+25% retenção de subs', cost: 2500 },
-            { name: '🏙️ Penthouse Luxuosa', desc: '+50% retenção de subs', cost: 15000 },
-            { name: '🚀 Villa na Estação Espacial', desc: 'Duplica todos os ganhos!', cost: 100000 }
-        ],
-        cars: [
-            { name: '🚲 Bicicleta Urbana', desc: '+10 Subs em post social', cost: 50 },
-            { name: '🛵 Mota Scooter', desc: '+25 Subs em post social', cost: 120 },
-            { name: '🚗 Carro Usado de Cidade', desc: '+50 Subs em post social', cost: 200 },
-            { name: '🏍️ Mota Superbike', desc: '+150 Subs em post social', cost: 600 },
-            { name: '🏎️ Coupé Desportivo', desc: '+500 Subs em post social', cost: 1500 },
-            { name: '🏎️ Supercarro Italiano', desc: '+5.000 Subs em post social', cost: 12000 },
-            { name: '✈️ Avião Ligeiro', desc: '+25.000 Subs em post social', cost: 80000 },
-            { name: '🛩️ Jato Privado VIP', desc: '+100.000 Subs em post social', cost: 350000 }
-        ],
-        lifestyle: [
-            { name: '☕ Café com Streamer Amigo', desc: 'Encontro descontraído de networking', cost: 50 },
-            { name: '🎬 Jantar VIP de Criadores', desc: 'Jantar exclusivo com grandes nomes', cost: 300 },
-            { name: '✈️ Viagem de Luxo com Fãs', desc: 'Férias inesquecíveis com a comunidade', cost: 2000 }
-        ],
-        socialStories: [
-            {
-                badge: "☕ ENCONTRO SOCIAL", title: "Café com Streamer Amigo",
-                npcName: "Alex Streamer", avatar: "☕", dialogue: "Que bom rever-te! Como vão correndo as tuas transmissões?",
-                choices: [
-                    { text: "🤝 'Vamos trocar dicas e fazer uma mentoria!'", bonusSubs: 120, feedback: "A conversa deu ótimas ideias para o canal!" },
-                    { text: "📸 'Tirar uma foto juntos para o Instagram!'", bonusSubs: 150, feedback: "A foto teve imenso engajamento!" }
-                ]
-            },
-            {
-                badge: "🎬 JANTAR VIP", title: "Jantar de Criadores de Conteúdo",
-                npcName: "Organizador VIP", avatar: "🍽️", dialogue: "Bem-vindo ao jantar exclusivo! Vários influenciadores querem falar contigo.",
-                choices: [
-                    { text: "🥂 'Fazer contactos com os maiores streamers!'", bonusSubs: 800, feedback: "Fizeste grandes parcerias na indústria!" }
-                ]
-            },
-            {
-                badge: "✈️ VIAGEM VIP", title: "Viagem de Luxo com Fãs",
-                npcName: "Comunidade de Fãs", avatar: "✈️", dialogue: "Chegámos ao resort de luxo! Todos os fãs estão entusiasmados!",
-                choices: [
-                    { text: "🎉 'Organizar uma festa em direto para os subs!'", bonusSubs: 4000, feedback: "A viagem virou tendência nas redes!" }
-                ]
-            }
-        ],
-        merch: [
-            { name: '👕 T-Shirt Oficial do Canal', desc: '+€0.50 / segundo', cost: 100 },
-            { name: '🧥 Hoodie Gamer Edição Limitada', desc: '+€2.50 / segundo', cost: 500 },
-            { name: '🧢 Boné Neon Personalizado', desc: '+€10.00 / segundo', cost: 2500 },
-            { name: '🥤 Bebida Energética Própria', desc: '+€50.00 / segundo', cost: 10000 }
-        ],
-        marketing: [
-            { name: '📢 Impulsionar Vídeo no TikTok', desc: 'Multiplica views 2x por 30s', cost: 50, mult: 2, duration: 30 },
-            { name: '⭐ Anúncio com Influencer VIP', desc: 'Multiplica views 5x por 20s', cost: 250, mult: 5, duration: 20 },
-            { name: '📺 Anúncio de Televisão em Direto', desc: 'Multiplica views 10x por 15s', cost: 1500, mult: 10, duration: 15 }
-        ],
-        events: [
-            { name: '🤝 Colab com Streamer', desc: 'Faz uma live conjunta!' },
-            { name: '🎟️ Ir à Gaming Con', desc: 'Marca presença num evento VIP!' },
-            { name: '🏆 Organizar Torneio', desc: 'Cria um campeonato em direto!' },
-            { name: '🎁 Sorteio de PC Gamer', desc: 'Oferece um setup à comunidade!' }
-        ],
-        eventStories: {
-            collab: [
-                {
-                    npcName: "Streamer Alex", avatar: "🎧", badge: "🤝 COLAB AO VIVO", title: "Live Conjunta com Alex",
-                    dialogue: "Boas! Estamos ao vivo para 50k pessoas em simultâneo! Como queres gerir o arranque da partida?",
-                    choices: [
-                        { text: "🎯 'Vamos jogar focado e mostrar jogadas de alto nível!'", bonusMult: 1.0, feedback: "A comunidade pro adorou a jogada!" },
-                        { text: "😂 'Vamos fazer desafios engraçados e rir muito!'", bonusMult: 1.5, feedback: "O vídeo tornou-se viral em memes!" }
-                    ]
-                }
-            ]
-        },
-        fanStories: [
-            {
-                npcName: "Fã Subscritor #1", avatar: "💬", badge: "💬 INTERAÇÃO COM O CHAT", title: "Pergunta dos Fãs",
-                dialogue: "Oii! Sou teu fã desde o início! Podes dar um conselho para quem quer começar a fazer streams como tu?",
-                choices: [
-                    { text: "🌟 'Começa com o que tens e sê sempre autêntico!'", bonusSubs: 120, money: 15.0, feedback: "O teu conselho inspirou centenas de novos inscritos!" }
-                ]
-            }
-        ],
-        achievements: [
-            { title: 'Primeiro Take', desc: 'Clica no botão de gravar 1 vez' },
-            { title: 'Primeira Viralização', desc: 'Alcança 100 views acumuladas' },
-            { title: 'Estrela Nascente', desc: 'Consegue 1.000 inscritos' },
-            { title: 'Setup Renovado', desc: 'Compra a tua primeira melhoria' },
-            { title: 'Primeira Parceria', desc: 'Realiza a tua primeira Colab' },
-            { title: 'Presença VIP', desc: 'Participa no teu primeiro evento' },
-            { title: 'Fenómeno das Redes', desc: 'Alcança 50.000 inscritos' },
-            { title: 'Magnata das Views', desc: 'Acumula 1.000.000 de views' },
-            { title: 'Tendência Mundial', desc: 'Ativa um evento de Vídeo Viral' },
-            { title: 'Streamer do Planeta', desc: 'Chega à fase Estação Espacial' }
-        ],
-        chatMessages: ['Manda abraço!', 'QUE JOGADA! 🔥', 'GG!!', 'Subi para patrocinador!', 'Melhor live de sempre ❤'],
-        donators: ['Nuno_RGC', 'Clara_YT', 'Vítor_Vlog', 'PixelQueen', 'PedroGamer99', 'AnaStream'],
-        donationMsgs: ['Para o café!', 'Continua o grande trabalho! 🔥', 'Manda um abraço na stream!']
-    },
-    en: {
-        liveBadge: "● LIVE",
-        subs: "Subscribers",
-        totalViews: "Total Views",
-        vps: "Views / Second",
-        streaming: "🎮 Streaming:",
-        recTitle: "RECORD / LIVE",
-        recSub: "CLICK TO GENERATE VIEWS",
-        viralBanner: "🚀 VIRAL VIDEO! VIEWS 5X (30s)",
-        chatHeader: "💬 Live Chat",
-        welcomeChat: "Welcome to the stream!",
-        interactFansBtn: "💬 Interact with Fans",
-        donationsTitle: "💰 Donations & Balance",
-        newsTitle: "📰 Streamer News",
-        eventsSubtext: "Spend views to participate in interactive events and gain subscriber bonuses!",
-        toastHeader: "ACHIEVEMENT UNLOCKED!",
-        titleUpgrades: "⚡ Equipment & Staff",
-        titleAchievements: "🏆 Achievements",
-        sfxBtn: "🔊 SFX:",
-        musicBtn: "🎵 Music:",
-        editProfileBtn: "👤 Edit Profile",
-        saveBtn: "💾 Save Game",
-        resetBtn: "🔄 Reset Progress",
-        on: "ON",
-        off: "OFF",
-        level: "Level",
-        buyBtnText: "Buy",
-        participateText: "🎬 Join",
-        joinText: "💬 Join",
-        totalProgress: "Total Progress:",
-        confirmReset: "Are you sure you want to reset your streaming empire?",
-        savedAlert: "Game saved successfully!",
-        titleStream: "📹 Stream Screen",
-        tabEvents: "🤝 Events & Collabs",
-        tabAchievements: "🏆 Achievements",
-        bonusUpTo: "💥 Bonus up to",
-        yearsOld: "years old",
-        subsAbbrev: "Subs",
-        loginTitle: "🎮 Create Stream Channel",
-        loginSubtitle: "Set up your identity to start streaming!",
-        labelName: "Streamer / Channel Name",
-        labelGender: "Avatar Gender",
-        optFemale: "Female ♀",
-        optMale: "Male ♂",
-        labelAge: "Age",
-        labelContent: "Content Type",
-        optGames: "Games",
-        optJustChatting: "Just Chatting",
-        btnStartCareer: "🚀 Start Streamer Career",
-        navStudio: "Studio",
-        navLife: "Personal Life",
-        navMerch: "Merch Shop",
-        navMarketing: "Marketing",
-        reqLife: "🔒 Requires 500 Subs",
-        reqMerch: "🔒 Requires 10,000 Subs",
-        reqMarketing: "🔒 Requires 100,000 Subs",
-        titleHouses: "🏠 Houses & Real Estate",
-        titleCars: "🏎️ Cars & Vehicles",
-        titleLifestyle: "❤️ Dates & Social Life",
-        titleMerch: "👕 Launch Merchandising Products (€/s)",
-        subtextMerch: "Spend Euros to build your apparel brand and generate passive income!",
-        titleMarketing: "📢 Ad Campaigns & Sponsorships",
-        subtextMarketing: "Invest in advertising for massive temporary View boosts!",
-        labelMoneyTitle: "Balance (€)",
-        cooldownWait: "Wait",
-        plaqueBronze: "Bronze Play Button",
-        plaqueSilver: "Silver Play Button",
-        plaqueGold: "Gold Play Button",
-        plaqueDiamond: "Diamond Play Button",
-        plaqueDark: "Dark Matter Play Button",
-        plaqueUnlockedHeader: "PRESENTED TO",
-        plaqueHeaderTitle: "🎉 CONGRATULATIONS! YOU UNLOCKED THE",
-        plaqueSubtextText: "Your community keeps growing!",
-        plaqueCategoryDesc: "FOR PASSING {subs} SUBSCRIBERS",
-        plaqueCloseBtn: "✨ Keep Streaming",
-        bannerLife: "🏡 Mansion & Lifestyle",
-        bannerMerch: "👕 Official Merchandising Warehouse",
-        bannerMarketing: "📢 Marketing & Advertising Agency",
-        ranks: [
-            { title: "📍 Mom's Bedroom" },
-            { title: '🏠 Gamer Attic' },
-            { title: '🎙️ Neon Studio' },
-            { title: '🏙️ Streamer Penthouse' },
-            { title: '🚀 Space Station' }
-        ],
-        upgrades: [
-            { name: '💻 RGB Mechanical Keyboard', desc: '+1 View/click' },
-            { name: '🎙 Lapel Microphone', desc: '+1 View/sec' },
-            { name: '💡 Pro Ring Light', desc: '+8 Views/sec' },
-            { name: '🎬 Paid Video Editor', desc: '+45 Views/sec' },
-            { name: '🪑 Pro Gaming Chair', desc: '+200 Views/sec' },
-            { name: '⚡ Energy Drink Sponsor', desc: '+1,100 Views/sec' },
-            { name: '🖥️ RGC Supercomputer', desc: '+6,000 Views/sec' }
-        ],
-        houses: [
-            { name: '🏠 Gamer Attic', desc: '+10% sub retention', cost: 500 },
-            { name: '🎙️ Modern Neon Studio', desc: '+25% sub retention', cost: 2500 },
-            { name: '🏙️ Luxury Penthouse', desc: '+50% sub retention', cost: 15000 },
-            { name: '🚀 Space Station Villa', desc: 'Double all earnings!', cost: 100000 }
-        ],
-        cars: [
-            { name: '🚲 City Bicycle', desc: '+10 Subs on social post', cost: 50 },
-            { name: '🛵 Scooter Motorbike', desc: '+25 Subs on social post', cost: 120 },
-            { name: '🚗 Used City Car', desc: '+50 Subs on social post', cost: 200 },
-            { name: '🏍️ Superbike Motorcycle', desc: '+150 Subs on social post', cost: 600 },
-            { name: '🏎️ Sports Coupe', desc: '+500 Subs on social post', cost: 1500 },
-            { name: '🏎️ Italian Supercar', desc: '+5,000 Subs on social post', cost: 12000 },
-            { name: '✈️ Light Aircraft', desc: '+25,000 Subs on social post', cost: 80000 },
-            { name: '🛩️ Private VIP Jet', desc: '+100,000 Subs on social post', cost: 350000 }
-        ],
-        lifestyle: [
-            { name: '☕ Coffee with Streamer Friend', desc: 'Casual networking meetup', cost: 50 },
-            { name: '🎬 VIP Creator Dinner', desc: 'Exclusive dinner with top creators', cost: 300 },
-            { name: '✈️ Luxury Trip with Fans', desc: 'Unforgettable vacation with community', cost: 2000 }
-        ],
-        socialStories: [
-            {
-                badge: "☕ SOCIAL DATE", title: "Coffee with Streamer Friend",
-                npcName: "Alex Streamer", avatar: "☕", dialogue: "Great to see you! How are your streams going?",
-                choices: [
-                    { text: "🤝 'Let's exchange tips and mentor each other!'", bonusSubs: 120, feedback: "The talk gave great ideas for the channel!" },
-                    { text: "📸 'Take a photo together for Instagram!'", bonusSubs: 150, feedback: "The photo received great engagement!" }
-                ]
-            },
-            {
-                badge: "🎬 VIP DINNER", title: "VIP Creator Dinner",
-                npcName: "VIP Host", avatar: "🍽️", dialogue: "Welcome to the VIP dinner! Many creators want to network with you.",
-                choices: [
-                    { text: "🥂 'Network with top streamers!'", bonusSubs: 800, feedback: "You made great connections in the industry!" }
-                ]
-            },
-            {
-                badge: "✈️ VIP TRIP", title: "Luxury Trip with Fans",
-                npcName: "Fan Community", avatar: "✈️", dialogue: "We arrived at the luxury resort! Everyone is super excited!",
-                choices: [
-                    { text: "🎉 'Host an exclusive live party for subs!'", bonusSubs: 4000, feedback: "The trip trended all over social media!" }
-                ]
-            }
-        ],
-        merch: [
-            { name: '👕 Official Channel T-Shirt', desc: '+€0.50 / second', cost: 100 },
-            { name: '🧥 Limited Edition Gamer Hoodie', desc: '+€2.50 / second', cost: 500 },
-            { name: '🧢 Custom Neon Cap', desc: '+€10.00 / second', cost: 2500 },
-            { name: '🥤 Branded Energy Drink', desc: '+€50.00 / second', cost: 10000 }
-        ],
-        marketing: [
-            { name: '📢 Boost Video on TikTok', desc: 'Multiply views 2x for 30s', cost: 50, mult: 2, duration: 30 },
-            { name: '⭐ Ad with VIP Influencer', desc: 'Multiply views 5x for 20s', cost: 250, mult: 5, duration: 20 },
-            { name: '📺 Live TV Commercial', desc: 'Multiply views 10x for 15s', cost: 1500, mult: 10, duration: 15 }
-        ],
-        events: [
-            { name: '🤝 Streamer Collab', desc: 'Host a joint stream!' },
-            { name: '🎟️ Attend Gaming Con', desc: 'Appear at a VIP event!' },
-            { name: '🏆 Host Tournament', desc: 'Organize a live cup!' },
-            { name: '🎁 PC Gaming Giveaway', desc: 'Give back to your fans!' }
-        ],
-        eventStories: {
-            collab: [
-                {
-                    npcName: "Streamer Alex", avatar: "🎧", badge: "🤝 LIVE COLLAB", title: "Joint Stream with Alex",
-                    dialogue: "Hey! We are live for 50k people right now! How should we kick off this game?",
-                    choices: [
-                        { text: "🎯 'Let's focus and show pro-level gameplay!'", bonusMult: 1.0, feedback: "Pro gamers loved your skills!" }
-                    ]
-                }
-            ]
-        },
-        fanStories: [
-            {
-                npcName: "Fan Subscriber #1", avatar: "💬", badge: "💬 CHAT INTERACTION", title: "Fan Question",
-                dialogue: "Hi! I love your streams! Any advice for someone who wants to start streaming?",
-                choices: [
-                    { text: "🌟 'Start with what you have and be authentic!'", bonusSubs: 120, money: 15.0, feedback: "Your advice inspired many new subs!" }
-                ]
-            }
-        ],
-        achievements: [
-            { title: 'First Take', desc: 'Click the record button once' },
-            { title: 'First Viral Hit', desc: 'Reach 100 accumulated views' },
-            { title: 'Rising Star', desc: 'Reach 1,000 subscribers' },
-            { title: 'Upgraded Setup', desc: 'Buy your first upgrade' },
-            { title: 'First Partnership', desc: 'Complete your first Collab' },
-            { title: 'VIP Guest', desc: 'Attend your first event' },
-            { title: 'Web Phenomenon', desc: 'Reach 50,000 subscribers' },
-            { title: 'Views Tycoon', desc: 'Accumulate 1,000,000 views' },
-            { title: 'Global Trending', desc: 'Trigger a Viral Video event' },
-            { title: 'Planet Streamer', desc: 'Reach Space Station rank' }
-        ],
-        chatMessages: ['Shoutout please!', 'WHAT A PLAY! 🔥', 'GG!!', 'Just subscribed!', 'Best stream ever ❤'],
-        donators: ['Nuno_RGC', 'Clara_YT', 'Vítor_Vlog', 'PixelQueen', 'PedroGamer99', 'AnaStream'],
-        donationMsgs: ['Coffee money!', 'Keep up the epic work! 🔥', 'Shoutout on stream please!']
-    }
-};
+// --- IMAGENS ---
+const AVATAR_IMAGES = { Masculino: 'img/avatar-male.svg', Feminino: 'img/avatar-female.svg', Outro: 'img/avatar-other.svg' };
+const ROOM_IMAGES = ['img/room-0.svg', 'img/room-1.svg', 'img/room-2.svg', 'img/room-3.svg', 'img/room-4.svg'];
 
-// --- ESTADO GLOBAL DO JOGO ---
-let gameState = {
-    lang: 'pt',
-    currentLocation: 'studio',
-    userProfile: { name: '', gender: 'Masculino', age: 20, category: 'Games' },
-    plaqueAwarded: false,
-    plaquesUnlocked: { bronze: false, silver: false, gold: false, diamond: false, dark: false },
-    views: 0,
-    totalViews: 0,
-    money: 0.00,
-    moneyPerSecond: 0.00,
-    bonusSubscribers: 0,
-    viewsPerClick: 1,
-    viewsPerSecond: 0,
-    multiplier: 1,
-    soundEnabled: true,
-    musicEnabled: true,
-    interactCooldownEnd: 0,
-    upgrades: [
-        { id: 'click_1', cost: 15, vpc: 1, vps: 0, count: 0 },
-        { id: 'mic', cost: 50, vpc: 0, vps: 1, count: 0 },
-        { id: 'ringlight', cost: 350, vpc: 0, vps: 8, count: 0 },
-        { id: 'editor', cost: 2000, vpc: 0, vps: 45, count: 0 },
-        { id: 'chair', cost: 10000, vpc: 0, vps: 200, count: 0 },
-        { id: 'sponsor', cost: 50000, vpc: 0, vps: 1100, count: 0 },
-        { id: 'pc', cost: 250000, vpc: 0, vps: 6000, count: 0 }
-    ],
-    houses: [ { count: 0 }, { count: 0 }, { count: 0 }, { count: 0 } ],
-    cars: [ { count: 0 }, { count: 0 }, { count: 0 }, { count: 0 }, { count: 0 }, { count: 0 }, { count: 0 }, { count: 0 } ],
-    lifestyle: [ { count: 0 }, { count: 0 }, { count: 0 } ],
-    merch: [ { count: 0 }, { count: 0 }, { count: 0 }, { count: 0 } ],
-    events: [
-        { id: 'collab', cost: 500, baseSubBonus: 150, count: 0 },
-        { id: 'con', cost: 3000, baseSubBonus: 800, count: 0 },
-        { id: 'tournament', cost: 20000, baseSubBonus: 3500, count: 0 },
-        { id: 'giveaway', cost: 100000, baseSubBonus: 15000, count: 0 }
-    ],
-    achievements: [
-        { id: 'rec_1', icon: '🔴', unlocked: false },
-        { id: 'views_100', icon: '👀', unlocked: false },
-        { id: 'subs_1k', icon: '⭐', unlocked: false },
-        { id: 'upgrade_first', icon: '🛠️', unlocked: false },
-        { id: 'collab_first', icon: '🤝', unlocked: false },
-        { id: 'event_first', icon: '🎟️', unlocked: false },
-        { id: 'subs_50k', icon: '🚀', unlocked: false },
-        { id: 'views_1m', icon: '💎', unlocked: false },
-        { id: 'viral_event', icon: '🔥', unlocked: false },
-        { id: 'planet_rank', icon: '🪐', unlocked: false }
-    ]
-};
+// --- NÚMEROS DO JOGO (equilíbrio) ---
+const UPGRADES = [
+    { id: 'keyboard', cost: 15, vpc: 1, vps: 0 },
+    { id: 'mic', cost: 50, vpc: 0, vps: 1 },
+    { id: 'ringlight', cost: 350, vpc: 0, vps: 8 },
+    { id: 'editor', cost: 2000, vpc: 0, vps: 45 },
+    { id: 'chair', cost: 10000, vpc: 0, vps: 200 },
+    { id: 'sponsor', cost: 50000, vpc: 0, vps: 1100 },
+    { id: 'pc', cost: 250000, vpc: 0, vps: 6000 }
+];
+const HOUSES = [
+    { cost: 500, retention: 0.10 },
+    { cost: 2500, retention: 0.25 },
+    { cost: 15000, retention: 0.50 },
+    { cost: 100000, retention: 0, doubleEarnings: true }
+];
+const CARS = [
+    { cost: 50, subs: 10 }, { cost: 120, subs: 25 }, { cost: 200, subs: 50 }, { cost: 600, subs: 150 },
+    { cost: 1500, subs: 500 }, { cost: 12000, subs: 5000 }, { cost: 80000, subs: 25000 }, { cost: 350000, subs: 100000 }
+];
+const LIFESTYLE = [{ cost: 50 }, { cost: 300 }, { cost: 2000 }];
+const MERCH = [{ cost: 100, income: 0.5 }, { cost: 500, income: 2.5 }, { cost: 2500, income: 10 }, { cost: 10000, income: 50 }];
+const MARKETING = [{ cost: 50, mult: 2, secs: 30 }, { cost: 250, mult: 5, secs: 20 }, { cost: 1500, mult: 10, secs: 15 }];
+const EVENTS = [
+    { id: 'collab', cost: 500, baseSubBonus: 150 },
+    { id: 'con', cost: 3000, baseSubBonus: 800 },
+    { id: 'tournament', cost: 20000, baseSubBonus: 3500 },
+    { id: 'giveaway', cost: 100000, baseSubBonus: 15000 }
+];
+const RANKS = [
+    { subs: 0, cam: 'CAM-1', game: 'Pixel Quest 4K' },
+    { subs: 100, cam: 'CAM-2', game: 'Super Block Crafter' },
+    { subs: 1000, cam: 'PRO-1', game: 'Cyber Battle Royale' },
+    { subs: 10000, cam: 'PRO-MAX', game: 'Grand Theft Cartoon' },
+    { subs: 100000, cam: 'GALACTIC-1', game: 'Interstellar Universe' }
+];
+const PLAQUES = [
+    { key: 'bronze', subs: 1000, icon: '🥉' },
+    { key: 'silver', subs: 10000, icon: '🥈' },
+    { key: 'gold', subs: 100000, icon: '🥇' },
+    { key: 'diamond', subs: 1000000, icon: '💎' },
+    { key: 'dark', subs: 10000000, icon: '👑' }
+];
+const LOCATION_LOCKS = { studio: 0, life: 500, merch: 10000, marketing: 100000 };
+const FAN_COOLDOWN_MS = 45000;
+const VIRAL_BOOST = { mult: 5, secs: 30 };
 
-function changeLoginLang(lang) {
-    gameState.lang = lang;
-    updateLoginUI();
-    const mainLangSelect = document.getElementById('lang-select');
-    if (mainLangSelect) mainLangSelect.value = lang;
+// --- CONQUISTAS ---
+// metric = o número que é medido; target = o objetivo. Sem metric = desbloqueada por um acontecimento.
+const ACHIEVEMENTS = [
+    { id: 'rec_1', icon: '🔴', cat: 'channel', metric: 'clicks', target: 1 },
+    { id: 'clicks_100', icon: '👆', cat: 'channel', metric: 'clicks', target: 100 },
+    { id: 'clicks_1k', icon: '🖱️', cat: 'channel', metric: 'clicks', target: 1000 },
+    { id: 'clicks_10k', icon: '🏅', cat: 'channel', metric: 'clicks', target: 10000 },
+    { id: 'views_100', icon: '👀', cat: 'channel', metric: 'views', target: 100 },
+    { id: 'views_10k', icon: '📈', cat: 'channel', metric: 'views', target: 1e4 },
+    { id: 'views_100k', icon: '🎥', cat: 'channel', metric: 'views', target: 1e5 },
+    { id: 'views_1m', icon: '💎', cat: 'channel', metric: 'views', target: 1e6 },
+    { id: 'views_10m', icon: '📺', cat: 'channel', metric: 'views', target: 1e7 },
+    { id: 'views_1b', icon: '🌍', cat: 'channel', metric: 'views', target: 1e9 },
+    { id: 'subs_100', icon: '🌱', cat: 'channel', metric: 'subs', target: 100 },
+    { id: 'subs_1k', icon: '⭐', cat: 'channel', metric: 'subs', target: 1000 },
+    { id: 'subs_10k', icon: '🌟', cat: 'channel', metric: 'subs', target: 1e4 },
+    { id: 'subs_50k', icon: '🚀', cat: 'channel', metric: 'subs', target: 5e4 },
+    { id: 'subs_100k', icon: '🎖️', cat: 'channel', metric: 'subs', target: 1e5 },
+    { id: 'subs_1m', icon: '🏆', cat: 'channel', metric: 'subs', target: 1e6 },
+    { id: 'subs_10m', icon: '👑', cat: 'channel', metric: 'subs', target: 1e7 },
+    { id: 'planet_rank', icon: '🪐', cat: 'channel', metric: 'rank', target: 4 },
+    { id: 'plaques_all', icon: '🧱', cat: 'channel', metric: 'plaques', target: 5 },
+    { id: 'viral_event', icon: '🔥', cat: 'channel' },
+    { id: 'upgrade_first', icon: '🛠️', cat: 'money', metric: 'upgradeLevels', target: 1 },
+    { id: 'upgrades_50', icon: '🧰', cat: 'money', metric: 'upgradeLevels', target: 50 },
+    { id: 'donation_first', icon: '💶', cat: 'money', metric: 'donations', target: 1 },
+    { id: 'donations_100', icon: '💸', cat: 'money', metric: 'donations', target: 100 },
+    { id: 'money_1k', icon: '💰', cat: 'money', metric: 'money', target: 1000 },
+    { id: 'money_100k', icon: '🏦', cat: 'money', metric: 'money', target: 1e5 },
+    { id: 'merch_first', icon: '👕', cat: 'money', metric: 'merch', target: 1 },
+    { id: 'marketing_first', icon: '📢', cat: 'money', metric: 'marketing', target: 1 },
+    { id: 'house_first', icon: '🏠', cat: 'life', metric: 'houses', target: 1 },
+    { id: 'houses_all', icon: '🏘️', cat: 'life', metric: 'houses', target: 4 },
+    { id: 'car_first', icon: '🚲', cat: 'life', metric: 'cars', target: 1 },
+    { id: 'jet', icon: '🛩️', cat: 'life', metric: 'jet', target: 1 },
+    { id: 'social_first', icon: '☕', cat: 'life', metric: 'social', target: 1 },
+    { id: 'collab_first', icon: '🤝', cat: 'events', metric: 'ev_collab', target: 1 },
+    { id: 'event_first', icon: '🎟️', cat: 'events', metric: 'ev_con', target: 1 },
+    { id: 'tournament_first', icon: '🏆', cat: 'events', metric: 'ev_tournament', target: 1 },
+    { id: 'giveaway_first', icon: '🎁', cat: 'events', metric: 'ev_giveaway', target: 1 },
+    { id: 'fans_10', icon: '💬', cat: 'events', metric: 'fanTalks', target: 10 },
+    { id: 'fans_50', icon: '💜', cat: 'events', metric: 'fanTalks', target: 50 },
+    { id: 'random_10', icon: '🎲', cat: 'events', metric: 'randomEvents', target: 10 },
+    { id: 'speed_clicker', icon: '⚡', cat: 'secret', secret: true },
+    { id: 'night_owl', icon: '🦉', cat: 'secret', secret: true },
+    { id: 'calm_hater', icon: '🧘', cat: 'secret', secret: true },
+    { id: 'kind_heart', icon: '💗', cat: 'secret', secret: true }
+];
+const ACH_CATEGORIES = ['channel', 'money', 'life', 'events', 'secret'];
+
+// --- ESTADO DO JOGO ---
+function newPlayerId() {
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    return 'p-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
 }
 
-function updateLoginUI() {
-    const t = i18n[gameState.lang];
-    if (!t) return;
-    const setTxt = (id, txt) => {
-        const el = document.getElementById(id);
-        if (el && txt) el.innerText = txt;
+function defaultState() {
+    return {
+        version: 11,
+        playerId: newPlayerId(),
+        lang: 'pt',
+        currentLocation: 'studio',
+        userProfile: { name: '', gender: 'Masculino', age: 20, category: 'Games' },
+        plaquesUnlocked: { bronze: false, silver: false, gold: false, diamond: false, dark: false },
+        views: 0,
+        totalViews: 0,
+        money: 0,
+        bonusSubscribers: 0,
+        soundEnabled: true,
+        musicEnabled: true,
+        interactCooldownEnd: 0,
+        lastRank: 0,
+        upgrades: UPGRADES.map(u => ({ count: 0, cost: u.cost })),
+        houses: HOUSES.map(() => false),
+        cars: CARS.map(() => false),
+        lifestyle: LIFESTYLE.map(() => 0),
+        merch: MERCH.map(() => 0),
+        events: EVENTS.map(e => ({ count: 0, cost: e.cost })),
+        achievements: {},
+        stats: { clicks: 0, fanTalks: 0, donations: 0, randomEvents: 0, marketing: 0 }
     };
+}
 
-    setTxt('setup-title', t.loginTitle);
-    setTxt('setup-subtitle', t.loginSubtitle);
-    setTxt('label-setup-name', t.labelName);
-    setTxt('label-setup-gender', t.labelGender);
-    setTxt('opt-gender-male', t.optMale);
-    setTxt('opt-gender-female', t.optFemale);
-    setTxt('label-setup-age', t.labelAge);
-    setTxt('label-setup-category', t.labelContent);
-    setTxt('opt-cat-games', t.optGames);
-    setTxt('opt-cat-irl', t.optJustChatting);
-    setTxt('btn-setup-start', t.btnStartCareer);
+let gameState = defaultState();
+
+// Valores calculados (não são guardados)
+let derived = { viewsPerClick: 1, viewsPerSecond: 0, moneyPerSecond: 0 };
+let boosts = []; // { type, mult, endsAt } - bónus temporários; nunca são guardados (corrige o bónus "para sempre")
+
+const t = () => I18N[gameState.lang] || I18N.pt;
+const $ = id => document.getElementById(id);
+const fill = (text, vars) => String(text).replace(/\{(\w+)\}/g, (m, k) => (vars && vars[k] !== undefined ? vars[k] : m));
+
+// --- FORMATAÇÃO DE NÚMEROS ---
+function formatNumber(num) {
+    const locale = t().numberLocale;
+    num = Math.floor(num);
+    if (Math.abs(num) < 10000) return num.toLocaleString(locale);
+    return new Intl.NumberFormat(locale, { notation: 'compact', maximumFractionDigits: 1 }).format(num);
+}
+
+function formatMoney(num) {
+    const locale = t().numberLocale;
+    const opts = { style: 'currency', currency: 'EUR' };
+    if (Math.abs(num) >= 100000) Object.assign(opts, { notation: 'compact', maximumFractionDigits: 1 });
+    return new Intl.NumberFormat(locale, opts).format(num);
+}
+
+function signed(n, formatter) {
+    return (n >= 0 ? '+' : '−') + formatter(Math.abs(n));
 }
 
 // --- ÁUDIO SINTETIZADO ---
-const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+const AudioCtor = window.AudioContext || window.webkitAudioContext;
+const audioCtx = AudioCtor ? new AudioCtor() : null;
 let bgMusicTimer = null;
 let musicStep = 0;
 const bgNotes = [261.63, 329.63, 392.00, 523.25, 293.66, 349.23, 440.00, 587.33];
 
 function playTone(freq, type, duration, vol = 0.1) {
-    if (!gameState.soundEnabled) return;
+    if (!gameState.soundEnabled || !audioCtx) return;
     try {
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
@@ -496,11 +198,11 @@ function playTone(freq, type, duration, vol = 0.1) {
         gain.connect(audioCtx.destination);
         osc.start();
         osc.stop(audioCtx.currentTime + duration);
-    } catch(e){}
+    } catch (e) {}
 }
 
 function startBgMusic() {
-    if (bgMusicTimer) clearInterval(bgMusicTimer);
+    if (bgMusicTimer || !audioCtx) return;
     bgMusicTimer = setInterval(() => {
         if (!gameState.musicEnabled) return;
         try {
@@ -516,13 +218,21 @@ function startBgMusic() {
             osc.start();
             osc.stop(audioCtx.currentTime + 0.25);
             musicStep++;
-        } catch(e){}
+        } catch (e) {}
     }, 350);
 }
 
+// Os browsers só deixam tocar som depois do primeiro clique do jogador.
+function wakeAudio() {
+    if (!audioCtx) return;
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    startBgMusic();
+}
+document.addEventListener('pointerdown', wakeAudio, { once: true });
+
 function playClickSFX() { playTone(600, 'sine', 0.08); }
-function playBuySFX() { 
-    playTone(520, 'triangle', 0.1); 
+function playBuySFX() {
+    playTone(520, 'triangle', 0.1);
     setTimeout(() => playTone(784, 'triangle', 0.15), 80);
 }
 function playAchievementSFX() {
@@ -530,900 +240,1010 @@ function playAchievementSFX() {
     setTimeout(() => playTone(659, 'sine', 0.1), 100);
     setTimeout(() => playTone(784, 'sine', 0.2), 200);
 }
-
-function formatNumber(num) {
-    if (num >= 1e9) return (num / 1e9).toFixed(2) + 'B';
-    if (num >= 1e6) return (num / 1e6).toFixed(2) + 'M';
-    if (num >= 1e3) return (num / 1e3).toFixed(1) + 'K';
-    return Math.floor(num).toLocaleString(gameState.lang === 'pt' ? 'pt-PT' : 'en-US');
+function playBadSFX() {
+    playTone(330, 'sawtooth', 0.15, 0.05);
+    setTimeout(() => playTone(220, 'sawtooth', 0.25, 0.05), 120);
 }
 
-// --- ESCALA DE EFICIÊNCIA ---
+// --- CÁLCULOS ---
+function earningsMultiplier() {
+    return HOUSES.some((h, i) => h.doubleEarnings && gameState.houses[i]) ? 2 : 1;
+}
+
+function retentionBonus() {
+    return HOUSES.reduce((sum, h, i) => sum + (gameState.houses[i] ? h.retention : 0), 0);
+}
+
+function getSubs() {
+    const base = Math.floor(Math.sqrt(gameState.totalViews) * (1 + retentionBonus()));
+    return Math.max(0, base + Math.floor(gameState.bonusSubscribers || 0));
+}
+
+function upgradeGain(index, count) {
+    if (count <= 0) return 0;
+    const up = UPGRADES[index];
+    const base = index === 0 ? up.vpc : up.vps;
+    return Math.floor(base * count * (1 + (count - 1) * 0.12));
+}
+
 function recalculateStats() {
-    let newVpc = 1;
-    let newVps = 0;
+    let vpc = 1, vps = 0;
+    gameState.upgrades.forEach((up, i) => {
+        if (UPGRADES[i].vpc) vpc += upgradeGain(i, up.count);
+        else vps += upgradeGain(i, up.count);
+    });
+    const em = earningsMultiplier();
+    derived.viewsPerClick = vpc * em;
+    derived.viewsPerSecond = vps * em;
+    derived.moneyPerSecond = gameState.merch.reduce((sum, c, i) => sum + c * MERCH[i].income, 0) * em;
+}
 
-    gameState.upgrades.forEach((up, index) => {
-        if (up.count > 0) {
-            let count = up.count;
-            let mult = 1 + ((count - 1) * 0.12);
+function getMultiplier() {
+    const now = Date.now();
+    boosts = boosts.filter(b => b.endsAt > now);
+    let marketing = 1, others = 1;
+    boosts.forEach(b => {
+        if (b.type === 'marketing') marketing = Math.max(marketing, b.mult);
+        else others *= b.mult;
+    });
+    return marketing * others;
+}
 
-            if (index === 0) {
-                newVpc += Math.floor(count * 1 * mult);
-            } else {
-                let baseValues = [0, 1, 8, 45, 200, 1100, 6000];
-                newVps += Math.floor(baseValues[index] * count * mult);
+function addBoost(type, mult, secs) {
+    boosts.push({ type, mult, endsAt: Date.now() + secs * 1000 });
+}
+
+// Recompensas das conversas crescem com o canal, para continuarem a valer a pena.
+function rewardScale() {
+    return Math.max(1, Math.sqrt(getSubs() / 1000));
+}
+
+function getRankIndex(subs) {
+    let idx = 0;
+    RANKS.forEach((r, i) => { if (subs >= r.subs) idx = i; });
+    return idx;
+}
+
+function addViews(amount) {
+    gameState.views = Math.max(0, gameState.views + amount);
+    if (amount > 0) gameState.totalViews += amount;
+}
+
+// --- MÉTRICAS DAS CONQUISTAS ---
+function getMetric(metric) {
+    const s = gameState.stats;
+    switch (metric) {
+        case 'clicks': return s.clicks;
+        case 'views': return gameState.totalViews;
+        case 'subs': return getSubs();
+        case 'rank': return getRankIndex(getSubs());
+        case 'plaques': return Object.values(gameState.plaquesUnlocked).filter(Boolean).length;
+        case 'upgradeLevels': return gameState.upgrades.reduce((a, u) => a + u.count, 0);
+        case 'donations': return s.donations;
+        case 'money': return gameState.money;
+        case 'merch': return gameState.merch.reduce((a, c) => a + c, 0);
+        case 'marketing': return s.marketing;
+        case 'houses': return gameState.houses.filter(Boolean).length;
+        case 'cars': return gameState.cars.filter(Boolean).length;
+        case 'jet': return gameState.cars[CARS.length - 1] ? 1 : 0;
+        case 'social': return gameState.lifestyle.reduce((a, c) => a + c, 0);
+        case 'fanTalks': return s.fanTalks;
+        case 'randomEvents': return s.randomEvents;
+        default:
+            if (metric.startsWith('ev_')) {
+                const idx = EVENTS.findIndex(e => 'ev_' + e.id === metric);
+                return idx >= 0 ? gameState.events[idx].count : 0;
             }
+            return 0;
+    }
+}
+
+// --- GUARDAR / CARREGAR ---
+let lastCloudSave = 0;
+let resetting = false;
+
+function saveGame(forceCloud = false) {
+    if (resetting) return;
+    try {
+        localStorage.setItem(SAVE_KEY, JSON.stringify(gameState));
+    } catch (e) {}
+
+    if (!supabaseClient || !gameState.userProfile.name) return;
+    const now = Date.now();
+    if (!forceCloud && now - lastCloudSave < 15000) return;
+    lastCloudSave = now;
+    // O id do jogador é único (antes era o nome, e dois jogadores com o mesmo nome apagavam o save um do outro).
+    supabaseClient.from('saves')
+        .upsert({ player_id: gameState.playerId, game_data: gameState })
+        .then(() => {}, () => {});
+}
+
+// Junta um save (novo ou antigo) com o estado por defeito, sem perder conquistas/itens novos.
+function migrateSave(saved) {
+    const base = defaultState();
+    if (!saved || typeof saved !== 'object') return base;
+
+    const pick = (k) => (saved[k] !== undefined ? saved[k] : base[k]);
+    ['lang', 'currentLocation', 'views', 'totalViews', 'money', 'bonusSubscribers',
+        'soundEnabled', 'musicEnabled', 'interactCooldownEnd', 'lastRank', 'playerId']
+        .forEach(k => { base[k] = pick(k); });
+    if (!I18N[base.lang]) base.lang = 'pt';
+    base.views = Number(base.views) || 0;
+    base.totalViews = Number(base.totalViews) || 0;
+    base.money = Number(base.money) || 0;
+    base.bonusSubscribers = Number(base.bonusSubscribers) || 0;
+
+    if (saved.userProfile) Object.assign(base.userProfile, saved.userProfile);
+    if (!AVATAR_IMAGES[base.userProfile.gender]) base.userProfile.gender = 'Masculino';
+    if (!I18N.pt.categories[base.userProfile.category]) base.userProfile.category = 'Games';
+    if (saved.plaquesUnlocked) Object.assign(base.plaquesUnlocked, saved.plaquesUnlocked);
+    if (saved.stats) Object.assign(base.stats, saved.stats);
+
+    const countOf = (v) => (typeof v === 'object' && v !== null ? Number(v.count) || 0 : Number(v) || 0);
+
+    (saved.upgrades || []).forEach((u, i) => {
+        if (!base.upgrades[i] || !u) return;
+        base.upgrades[i].count = countOf(u);
+        if (u.cost) base.upgrades[i].cost = u.cost;
+    });
+    (saved.events || []).forEach((e, i) => {
+        if (!base.events[i] || !e) return;
+        base.events[i].count = countOf(e);
+        if (e.cost) base.events[i].cost = e.cost;
+    });
+    (saved.houses || []).forEach((h, i) => { if (i < base.houses.length) base.houses[i] = h === true || countOf(h) > 0; });
+    (saved.cars || []).forEach((c, i) => { if (i < base.cars.length) base.cars[i] = c === true || countOf(c) > 0; });
+    (saved.lifestyle || []).forEach((l, i) => { if (i < base.lifestyle.length) base.lifestyle[i] = countOf(l); });
+    (saved.merch || []).forEach((m, i) => { if (i < base.merch.length) base.merch[i] = countOf(m); });
+
+    // Conquistas: o formato antigo era uma lista [{id, unlocked}], o novo é {id: true}.
+    if (Array.isArray(saved.achievements)) {
+        saved.achievements.forEach(a => { if (a && a.unlocked) base.achievements[a.id] = true; });
+    } else if (saved.achievements && typeof saved.achievements === 'object') {
+        Object.assign(base.achievements, saved.achievements);
+    }
+    return base;
+}
+
+function loadGame() {
+    let raw = null;
+    try { raw = localStorage.getItem(SAVE_KEY) || localStorage.getItem(OLD_SAVE_KEY); } catch (e) {}
+    if (raw) {
+        try { gameState = migrateSave(JSON.parse(raw)); } catch (e) { gameState = defaultState(); }
+    }
+    recalculateStats();
+}
+
+// --- NOTIFICAÇÕES (fila, para não se taparem umas às outras) ---
+const toastQueue = [];
+let toastBusy = false;
+
+function showToast(header, text, icon = '🏆') {
+    toastQueue.push({ header, text, icon });
+    if (!toastBusy) nextToast();
+}
+
+function nextToast() {
+    const toast = $('achievement-toast');
+    const item = toastQueue.shift();
+    if (!item || !toast) { toastBusy = false; return; }
+    toastBusy = true;
+    $('toast-header').textContent = item.header;
+    $('toast-desc').textContent = item.text;
+    $('toast-icon').textContent = item.icon;
+    toast.classList.remove('hidden');
+    setTimeout(() => {
+        toast.classList.add('hidden');
+        setTimeout(nextToast, 350);
+    }, 3000);
+}
+
+// --- JANELAS (fila, para as placas e eventos não aparecerem por cima umas das outras) ---
+const modalQueue = [];
+
+function isModalOpen() {
+    return ['setup-modal', 'cutscene-modal', 'plaque-modal'].some(id => !$(id).classList.contains('hidden'));
+}
+
+function queueModal(openFn) {
+    if (isModalOpen()) modalQueue.push(openFn);
+    else openFn();
+}
+
+function closeModal(id) {
+    $(id).classList.add('hidden');
+    const next = modalQueue.shift();
+    if (next) setTimeout(next, 250);
+}
+
+// --- CONQUISTAS ---
+function unlockAchievement(id) {
+    if (gameState.achievements[id]) return;
+    const def = ACHIEVEMENTS.find(a => a.id === id);
+    if (!def) return;
+    gameState.achievements[id] = true;
+    showToast(t().toastAchievement, t().achievements[id].title, def.icon);
+    playAchievementSFX();
+    updateAchievementsView();
+    saveGame();
+}
+
+function checkAchievements() {
+    ACHIEVEMENTS.forEach(a => {
+        if (a.metric && !gameState.achievements[a.id] && getMetric(a.metric) >= a.target) unlockAchievement(a.id);
+    });
+    if (new Date().getHours() === 3) unlockAchievement('night_owl');
+}
+
+function renderAchievements() {
+    const listEl = $('achievements-list');
+    if (!listEl) return;
+    listEl.innerHTML = '';
+    const tr = t();
+
+    ACH_CATEGORIES.forEach(cat => {
+        const header = document.createElement('div');
+        header.className = 'achieve-category';
+        header.textContent = tr.achCategories[cat];
+        listEl.appendChild(header);
+
+        ACHIEVEMENTS.filter(a => a.cat === cat).forEach(a => {
+            const card = document.createElement('div');
+            card.className = 'achievement-card';
+            card.id = `ach-${a.id}`;
+            card.innerHTML = `
+                <div class="achieve-icon"></div>
+                <div class="achieve-info">
+                    <h4></h4>
+                    <p></p>
+                    ${a.metric ? '<div class="achieve-bar"><div class="achieve-bar-fill"></div></div><span class="achieve-progress"></span>' : ''}
+                </div>`;
+            listEl.appendChild(card);
+        });
+    });
+    updateAchievementsView();
+}
+
+// Atualiza as conquistas sem redesenhar a lista toda (antes era redesenhada 10x por segundo).
+function updateAchievementsView() {
+    const tr = t();
+    let unlocked = 0;
+    ACHIEVEMENTS.forEach(a => {
+        const card = $(`ach-${a.id}`);
+        const done = !!gameState.achievements[a.id];
+        if (done) unlocked++;
+        if (!card) return;
+        const hidden = a.secret && !done;
+        card.classList.toggle('unlocked', done);
+        card.querySelector('.achieve-icon').textContent = hidden ? '❔' : a.icon;
+        card.querySelector('h4').textContent = hidden ? tr.secretTitle : `${tr.achievements[a.id].title} ${done ? '✅' : '🔒'}`;
+        card.querySelector('p').textContent = hidden ? tr.secretDesc : tr.achievements[a.id].desc;
+        if (a.metric) {
+            const cur = Math.min(getMetric(a.metric), a.target);
+            const pct = done ? 100 : Math.floor((cur / a.target) * 100);
+            card.querySelector('.achieve-bar-fill').style.width = pct + '%';
+            const fmt = a.metric === 'money' ? formatMoney : formatNumber;
+            card.querySelector('.achieve-progress').textContent = done ? '' : `${fmt(cur)} / ${fmt(a.target)}`;
         }
     });
-
-    gameState.viewsPerClick = newVpc;
-    gameState.viewsPerSecond = newVps;
+    $('achievements-count').textContent = `${unlocked}/${ACHIEVEMENTS.length}`;
 }
 
-function recalculateMerchIncome() {
-    let totalIncome = 0;
-    const baseIncomes = [0.5, 2.5, 10.0, 50.0];
-    gameState.merch.forEach((item, idx) => {
-        totalIncome += item.count * baseIncomes[idx];
-    });
-    gameState.moneyPerSecond = totalIncome;
-}
-
-// --- RANKS & PLACAS ---
-const RANKS_CONFIG = [
-    { subs: 0, cam: 'CAM-1', game: 'Pixel Quest 4K' },
-    { subs: 100, cam: 'CAM-2', game: 'Super Block Crafter' },
-    { subs: 1000, cam: 'PRO-1', game: 'Cyber Battle Royale' },
-    { subs: 10000, cam: 'PRO-MAX', game: 'GTA 6 Cartoon Edition' },
-    { subs: 100000, cam: 'GALACTIC-1', game: 'Interstellar Universe' }
-];
-
-function updateRankAndAvatar(subs) {
-    let rankIndex = 0;
-    RANKS_CONFIG.forEach((r, idx) => {
-        if (subs >= r.subs) rankIndex = idx;
-    });
-
-    const currentConf = RANKS_CONFIG[rankIndex];
-    const currentLangRanks = i18n[gameState.lang].ranks;
-
-    document.getElementById('rank-display').innerText = currentLangRanks[rankIndex].title;
-    document.getElementById('webcam-tier').innerText = currentConf.cam;
-    document.getElementById('game-title').innerText = `${gameState.userProfile.category || 'Games'} • ${currentConf.game}`;
-
-    const gender = gameState.userProfile.gender || 'Masculino';
-    const streamImg = document.getElementById('main-stream-img');
-    if (streamImg) streamImg.src = AVATAR_IMAGES[gender] || AVATAR_IMAGES.Masculino;
-
-    if (rankIndex === 4) unlockAchievement('planet_rank');
-}
-
-function switchLocation(locationKey) {
-    const subs = Math.floor(Math.sqrt(gameState.totalViews)) + (gameState.bonusSubscribers || 0);
-
-    if (locationKey === 'life' && subs < 500) return;
-    if (locationKey === 'merch' && subs < 10000) return;
-    if (locationKey === 'marketing' && subs < 100000) return;
-
-    gameState.currentLocation = locationKey;
-
-    document.querySelectorAll('.location-section').forEach(sec => sec.classList.add('hidden'));
-    document.querySelectorAll('.nav-loc-btn').forEach(btn => btn.classList.remove('active'));
-
-    const activeSec = document.getElementById(`location-${locationKey}`);
-    const activeBtn = document.getElementById(`nav-btn-${locationKey}`);
-
-    if (activeSec) activeSec.classList.remove('hidden');
-    if (activeBtn) activeBtn.classList.add('active');
-
-    const recordDock = document.getElementById('record-dock');
-    if (recordDock) {
-        if (locationKey === 'studio') recordDock.style.display = 'flex';
-        else recordDock.style.display = 'none';
-    }
-}
-
-function updateNavigationButtons() {
-    const t = i18n[gameState.lang];
-    const subs = Math.floor(Math.sqrt(gameState.totalViews)) + (gameState.bonusSubscribers || 0);
-
-    const btnStudio = document.getElementById('nav-btn-studio');
-    const btnLife = document.getElementById('nav-btn-life');
-    const btnMerch = document.getElementById('nav-btn-merch');
-    const btnMarketing = document.getElementById('nav-btn-marketing');
-
-    if (btnStudio) document.getElementById('nav-label-studio').innerText = t.navStudio;
-
-    if (btnLife) {
-        if (subs >= 500) {
-            btnLife.disabled = false;
-            document.getElementById('nav-label-life').innerText = t.navLife;
-        } else {
-            btnLife.disabled = true;
-            document.getElementById('nav-label-life').innerText = t.reqLife;
-        }
-    }
-
-    if (btnMerch) {
-        if (subs >= 10000) {
-            btnMerch.disabled = false;
-            document.getElementById('nav-label-merch').innerText = t.navMerch;
-        } else {
-            btnMerch.disabled = true;
-            document.getElementById('nav-label-merch').innerText = t.reqMerch;
-        }
-    }
-
-    if (btnMarketing) {
-        if (subs >= 100000) {
-            btnMarketing.disabled = false;
-            document.getElementById('nav-label-marketing').innerText = t.navMarketing;
-        } else {
-            btnMarketing.disabled = true;
-            document.getElementById('nav-label-marketing').innerText = t.reqMarketing;
-        }
-    }
-}
-
+// --- PLACAS ---
 function checkPlaques(subs) {
-    const t = i18n[gameState.lang];
-    const p = gameState.plaquesUnlocked;
-
-    const checkPlaqueTier = (tierKey, reqSubs, plaqueTitle, icon) => {
-        const wallEl = document.getElementById(`wall-plaque-${tierKey}`);
-        if (subs >= reqSubs) {
+    PLAQUES.forEach(p => {
+        const wallEl = $(`wall-plaque-${p.key}`);
+        if (subs >= p.subs) {
             if (wallEl) wallEl.classList.remove('locked');
-            if (!p[tierKey]) {
-                p[tierKey] = true;
-                triggerPlaqueModal(plaqueTitle, reqSubs, icon);
+            if (!gameState.plaquesUnlocked[p.key]) {
+                gameState.plaquesUnlocked[p.key] = true;
+                queueModal(() => openPlaqueModal(p));
+                saveGame();
             }
+        } else if (wallEl) {
+            wallEl.classList.add('locked');
         }
-    };
-
-    checkPlaqueTier('bronze', 1000, t.plaqueBronze, '🥉');
-    checkPlaqueTier('silver', 10000, t.plaqueSilver, '🥈');
-    checkPlaqueTier('gold', 100000, t.plaqueGold, '🥇');
-    checkPlaqueTier('diamond', 1000000, t.plaqueDiamond, '💎');
-    checkPlaqueTier('dark', 10000000, t.plaqueDark, '👑');
+    });
 }
 
-// CORREÇÃO COMPLETA DO MODAL DA PLACA EM AMBOS OS IDIOMAS
-function triggerPlaqueModal(title, reqSubs, icon) {
-    const modal = document.getElementById('plaque-modal');
-    if (!modal) return;
-    const t = i18n[gameState.lang];
-
-    document.getElementById('modal-plaque-icon').innerText = icon;
-    document.getElementById('modal-plaque-header').innerText = t.plaqueUnlockedHeader;
-    document.getElementById('plaque-user-name').innerText = gameState.userProfile.name || 'STREAMER';
-    document.getElementById('plaque-category-desc').innerText = t.plaqueCategoryDesc.replace('{subs}', formatNumber(reqSubs));
-    document.getElementById('plaque-title-text').innerText = `${t.plaqueHeaderTitle} ${title.toUpperCase()}!`;
-    document.getElementById('plaque-subtext').innerText = t.plaqueSubtextText;
-    document.getElementById('close-plaque-btn').innerText = t.plaqueCloseBtn;
-    
-    modal.classList.remove('hidden');
+function openPlaqueModal(p) {
+    const tr = t();
+    $('modal-plaque-icon').textContent = p.icon;
+    $('modal-plaque-header').textContent = tr.plaqueUnlockedHeader;
+    $('plaque-user-name').textContent = gameState.userProfile.name || 'STREAMER';
+    $('plaque-category-desc').textContent = fill(tr.plaqueCategoryDesc, { subs: formatNumber(p.subs) });
+    $('plaque-title-text').textContent = `${tr.plaqueHeaderTitle} ${tr.plaques[p.key].toUpperCase()}!`;
+    $('plaque-subtext').textContent = tr.plaqueSubtextText;
+    $('close-plaque-btn').textContent = tr.plaqueCloseBtn;
+    $('plaque-modal').classList.remove('hidden');
     playAchievementSFX();
 }
 
-document.getElementById('close-plaque-btn').addEventListener('click', () => {
-    document.getElementById('plaque-modal').classList.add('hidden');
-});
+$('close-plaque-btn').addEventListener('click', () => closeModal('plaque-modal'));
 
-function resetChatForLanguage() {
-    const chatContainer = document.getElementById('chat-messages');
-    if (chatContainer) {
-        chatContainer.innerHTML = '';
-        addChatMessage('ModBot', i18n[gameState.lang].welcomeChat);
-    }
-}
-
+// --- CHAT, DONATIVOS E NOTÍCIAS ---
 function addChatMessage(user, text) {
-    const chatContainer = document.getElementById('chat-messages');
-    if (!chatContainer) return;
+    const chat = $('chat-messages');
+    if (!chat) return;
     const line = document.createElement('div');
     line.className = 'chat-line';
-    line.innerHTML = `<span class="chat-user">${user}:</span> ${text}`;
-    chatContainer.appendChild(line);
+    const name = document.createElement('span');
+    name.className = 'chat-user';
+    name.textContent = user + ': ';
+    line.appendChild(name);
+    line.appendChild(document.createTextNode(text));
+    chat.appendChild(line);
+    while (chat.children.length > 30) chat.removeChild(chat.firstChild);
+    chat.scrollTop = chat.scrollHeight;
+}
 
-    if (chatContainer.children.length > 10) chatContainer.removeChild(chatContainer.firstChild);
-    chatContainer.scrollTop = chatContainer.scrollHeight;
+function resetChat() {
+    const chat = $('chat-messages');
+    if (chat) chat.innerHTML = '';
+    addChatMessage('ModBot', t().welcomeChat);
+}
+
+function randomFrom(list) { return list[Math.floor(Math.random() * list.length)]; }
+
+function randomChatMessage() {
+    const tr = t();
+    const byCat = tr.chat[gameState.userProfile.category] || [];
+    const pool = Math.random() < 0.5 && byCat.length ? byCat : tr.chat.common;
+    addChatMessage(randomFrom(tr.donators), fill(randomFrom(pool), { name: gameState.userProfile.name || 'Streamer' }));
 }
 
 function triggerRandomDonation() {
-    const t = i18n[gameState.lang];
-    const user = t.donators[Math.floor(Math.random() * t.donators.length)];
-    const msg = t.donationMsgs[Math.floor(Math.random() * t.donationMsgs.length)];
-    const amount = (Math.random() * 20 + 2).toFixed(2);
+    const tr = t();
+    const user = randomFrom(tr.donators);
+    const msg = randomFrom(tr.donationMsgs);
+    const amount = Math.round((Math.random() * 20 + 2) * Math.min(50, rewardScale()) * 100) / 100;
 
-    gameState.money = (gameState.money || 0) + parseFloat(amount);
+    gameState.money += amount;
+    gameState.stats.donations++;
 
-    const feed = document.getElementById('donations-feed');
+    const feed = $('donations-feed');
     if (!feed) return;
-
     const item = document.createElement('div');
     item.className = 'donation-item';
-    item.innerHTML = `<span class="donation-user">${user}</span> doou <span class="donation-amount">€${amount}</span>: "${msg}"`;
+    item.innerHTML = '<span class="donation-user"></span> <span class="donation-verb"></span> <span class="donation-amount"></span>: <span class="donation-msg"></span>';
+    item.querySelector('.donation-user').textContent = user;
+    item.querySelector('.donation-verb').textContent = tr.donated;
+    item.querySelector('.donation-amount').textContent = formatMoney(amount);
+    item.querySelector('.donation-msg').textContent = `“${msg}”`;
     feed.appendChild(item);
-
-    if (feed.children.length > 6) feed.removeChild(feed.firstChild);
+    while (feed.children.length > 20) feed.removeChild(feed.firstChild);
     feed.scrollTop = feed.scrollHeight;
 }
 
 function addNewsItem(text) {
-    const feed = document.getElementById('news-feed');
+    const feed = $('news-feed');
     if (!feed) return;
     const item = document.createElement('div');
     item.className = 'news-item';
-    item.innerText = text;
+    item.textContent = text;
     feed.appendChild(item);
-    if (feed.children.length > 6) feed.removeChild(feed.firstChild);
+    while (feed.children.length > 20) feed.removeChild(feed.firstChild);
     feed.scrollTop = feed.scrollHeight;
 }
 
 setInterval(() => {
-    const t = i18n[gameState.lang];
-    if (Math.random() < 0.5) {
-        const list = t.chatMessages;
-        const user = t.donators[Math.floor(Math.random() * t.donators.length)];
-        const text = list[Math.floor(Math.random() * list.length)];
-        addChatMessage(user, text);
-    }
-    if (Math.random() < 0.25) {
-        triggerRandomDonation();
-    }
+    if (!gameState.userProfile.name) return;
+    if (Math.random() < 0.55) randomChatMessage();
+    if (Math.random() < 0.25) triggerRandomDonation();
 }, 3000);
 
+// --- CONVERSAS / CUTSCENES ---
+// Mostra uma história com escolhas. "apply" recebe o resultado escolhido e devolve os ganhos {subs, money, views}.
+function openStory(story, apply, onDone) {
+    const tr = t();
+    const vars = { name: gameState.userProfile.name || 'Streamer' };
+    $('cut-badge').textContent = story.badge;
+    $('cut-title').textContent = fill(story.title, vars);
+    $('cut-npc-name').textContent = story.npcName;
+    $('cut-npc-avatar').textContent = story.avatar;
+    $('cut-dialogue').textContent = `“${fill(story.dialogue, vars)}”`;
+
+    const result = $('cut-result');
+    result.classList.add('hidden');
+    const choices = $('cut-choices');
+    choices.innerHTML = '';
+    choices.classList.remove('hidden');
+
+    story.choices.forEach(choice => {
+        const btn = document.createElement('button');
+        btn.className = 'choice-btn';
+        btn.textContent = fill(choice.text, vars);
+        btn.onclick = () => {
+            const failed = !!choice.risk && Math.random() < choice.risk.chance;
+            const outcome = failed ? Object.assign({}, choice, choice.risk) : choice;
+            const gains = apply(outcome) || {};
+
+            if (outcome.boost) addBoost(outcome.boost.type, outcome.boost.mult, outcome.boost.secs);
+            if (choice.achievement && !failed) unlockAchievement(choice.achievement);
+
+            // Mostrar o resultado
+            choices.classList.add('hidden');
+            result.classList.remove('hidden');
+            result.classList.toggle('bad', failed);
+            $('cut-result-title').textContent = failed ? tr.resultBad : tr.resultGood;
+            $('cut-result-text').textContent = fill(outcome.feedback, vars);
+            const parts = [];
+            if (gains.subs) parts.push(`${signed(gains.subs, formatNumber)} ${tr.subsShort}`);
+            if (gains.money) parts.push(signed(gains.money, formatMoney));
+            if (gains.views) parts.push(`${signed(gains.views, formatNumber)} views`);
+            if (outcome.boost) parts.push(`views x${outcome.boost.mult} (${outcome.boost.secs}s)`);
+            $('cut-result-gains').textContent = parts.join('  •  ');
+            $('cut-continue').textContent = tr.continueBtn;
+            $('cut-continue').onclick = () => {
+                closeModal('cutscene-modal');
+                if (onDone) onDone();
+            };
+
+            if (failed) playBadSFX(); else playBuySFX();
+            recalculateStats();
+            updateUI();
+            saveGame();
+        };
+        choices.appendChild(btn);
+    });
+
+    $('cutscene-modal').classList.remove('hidden');
+}
+
+// Ganhos de conversas com fãs e acontecimentos (crescem com o tamanho do canal)
+function applyScaledGains(outcome) {
+    const scale = rewardScale();
+    const subs = Math.round((outcome.subs || 0) * scale);
+    const money = Math.round((outcome.money || 0) * scale * 100) / 100;
+    const views = Math.round((outcome.views || 0) * scale);
+    gameState.bonusSubscribers += subs;
+    gameState.money = Math.max(0, gameState.money + money);
+    addViews(views);
+    return { subs, money, views };
+}
+
+function applyFlatGains(outcome) {
+    const subs = outcome.subs || 0, money = outcome.money || 0, views = outcome.views || 0;
+    gameState.bonusSubscribers += subs;
+    gameState.money = Math.max(0, gameState.money + money);
+    addViews(views);
+    return { subs, money, views };
+}
+
+// Escolhe uma história ao acaso, sem repetir a última.
+const lastPicked = {};
+function pickStory(list, key) {
+    if (list.length === 1) return list[0];
+    let idx;
+    do { idx = Math.floor(Math.random() * list.length); } while (idx === lastPicked[key]);
+    lastPicked[key] = idx;
+    return list[idx];
+}
+
+// --- BOTÃO "INTERAGIR COM OS FÃS" ---
+$('interact-fans-btn').addEventListener('click', () => {
+    if (Date.now() < gameState.interactCooldownEnd || isModalOpen()) return;
+    const story = pickStory(t().fanStories, 'fan');
+    gameState.interactCooldownEnd = Date.now() + FAN_COOLDOWN_MS;
+    gameState.stats.fanTalks++;
+    openStory(story, applyScaledGains);
+});
+
+function updateInteractCooldownBtn() {
+    const btn = $('interact-fans-btn');
+    const remaining = Math.ceil((gameState.interactCooldownEnd - Date.now()) / 1000);
+    const text = remaining > 0 ? `⏳ ${t().cooldownWait} (${remaining}s)` : t().interactFansBtn;
+    btn.disabled = remaining > 0;
+    if (btn.textContent !== text) btn.textContent = text;
+}
+
+// --- ACONTECIMENTOS INESPERADOS ---
+function triggerViral() {
+    addBoost('viral', VIRAL_BOOST.mult, VIRAL_BOOST.secs);
+    addNewsItem(t().viralNews);
+    showToast(t().toastInfo, t().viralNews, '🚀');
+    unlockAchievement('viral_event');
+}
+
+function scheduleRandomEvent() {
+    const delay = 75000 + Math.random() * 75000; // entre 75 e 150 segundos
+    setTimeout(() => {
+        runRandomEvent();
+        scheduleRandomEvent();
+    }, delay);
+}
+
+function runRandomEvent() {
+    if (document.hidden || isModalOpen() || !gameState.userProfile.name || getSubs() < 50) return;
+    gameState.stats.randomEvents++;
+    const keys = ['raid', 'sponsor', 'drama', 'netdown', 'hype', 'viral'];
+    const key = randomFrom(keys);
+    if (key === 'viral') { triggerViral(); return; }
+    openStory(t().randomEvents[key], applyScaledGains);
+}
+
+// --- ATUALIZAR O ECRÃ ---
+const setTxt = (id, txt) => {
+    const el = $(id);
+    if (el && txt !== undefined && el.textContent !== String(txt)) el.textContent = txt;
+};
+
+// Textos fixos: só mudam quando se troca de idioma.
+function applyLanguage() {
+    const tr = t();
+    document.documentElement.lang = tr.htmlLang;
+
+    setTxt('live-badge-text', tr.liveBadge);
+    setTxt('label-total-views', tr.totalViews);
+    setTxt('label-vps', tr.vps);
+    setTxt('label-money-title', tr.labelMoneyTitle);
+    setTxt('label-streaming', tr.streaming);
+    setTxt('rec-btn-title', tr.recTitle);
+    setTxt('rec-btn-sub', tr.recSub);
+    setTxt('chat-header', tr.chatHeader);
+    setTxt('title-upgrades', tr.titleUpgrades);
+    setTxt('label-donations-title', tr.donationsTitle);
+    setTxt('label-news-title', tr.newsTitle);
+    setTxt('label-events-subtext', tr.eventsSubtext);
+    setTxt('edit-profile-btn', tr.editProfileBtn);
+    setTxt('save-btn', tr.saveBtn);
+    setTxt('reset-btn', tr.resetBtn);
+    setTxt('title-stream', tr.titleStream);
+    setTxt('tab-events-btn', tr.tabEvents);
+    setTxt('tab-achievements-btn', tr.tabAchievements);
+    setTxt('title-achievements-progress', tr.totalProgress);
+    setTxt('title-houses', tr.titleHouses);
+    setTxt('title-cars', tr.titleCars);
+    setTxt('title-lifestyle', tr.titleLifestyle);
+    setTxt('title-merch', tr.titleMerch);
+    setTxt('subtext-merch', tr.subtextMerch);
+    setTxt('title-marketing', tr.titleMarketing);
+    setTxt('subtext-marketing', tr.subtextMarketing);
+    setTxt('banner-life-title', tr.bannerLife);
+    setTxt('banner-merch-title', tr.bannerMerch);
+    setTxt('banner-marketing-title', tr.bannerMarketing);
+    setTxt('nav-label-studio', tr.navStudio);
+
+    PLAQUES.forEach(p => {
+        const el = $(`wall-plaque-${p.key}`);
+        if (el) el.title = `${tr.plaques[p.key]} (${formatNumber(p.subs)})`;
+    });
+
+    // Ecrã inicial / editar perfil
+    setTxt('setup-subtitle', tr.loginSubtitle);
+    setTxt('label-setup-name', tr.labelName);
+    $('input-name').placeholder = tr.namePlaceholder;
+    setTxt('label-setup-gender', tr.labelGender);
+    setTxt('label-setup-age', tr.labelAge);
+    setTxt('label-setup-category', tr.labelContent);
+    Object.keys(tr.genders).forEach(k => setTxt(`opt-gender-${k}`, tr.genders[k]));
+    Object.keys(tr.categories).forEach(k => setTxt(`opt-cat-${k}`, tr.categories[k]));
+    updateSetupMode();
+
+    $('lang-select').value = gameState.lang;
+    resetChat();
+    rebuildAllDOMs();
+    renderAchievements();
+    updateUI();
+}
+
+function updateSetupMode() {
+    const editing = !!gameState.userProfile.name;
+    setTxt('setup-title', editing ? t().editProfileBtn : t().loginTitle);
+    setTxt('btn-setup-start', editing ? t().btnSaveProfile : t().btnStartCareer);
+}
+
+let lastRenderedRank = -1;
+
+function updateRankAndAvatar(subs) {
+    const rankIndex = getRankIndex(subs);
+    const conf = RANKS[rankIndex];
+    const tr = t();
+    setTxt('rank-display', tr.ranks[rankIndex]);
+    setTxt('webcam-tier', conf.cam);
+    setTxt('game-title', `${tr.categoryShort[gameState.userProfile.category] || ''} • ${conf.game}`);
+
+    if (rankIndex !== lastRenderedRank) {
+        lastRenderedRank = rankIndex;
+        $('room-img').src = ROOM_IMAGES[rankIndex];
+    }
+    const avatarSrc = AVATAR_IMAGES[gameState.userProfile.gender] || AVATAR_IMAGES.Masculino;
+    if (!$('main-stream-img').src.endsWith(avatarSrc)) $('main-stream-img').src = avatarSrc;
+
+    if (rankIndex > (gameState.lastRank || 0)) {
+        gameState.lastRank = rankIndex;
+        addNewsItem(fill(tr.newsRank, { rank: tr.ranks[rankIndex] }));
+        saveGame();
+    }
+}
+
+function updateBoostBanner() {
+    const banner = $('event-banner');
+    const now = Date.now();
+    getMultiplier();
+    if (!boosts.length) {
+        banner.classList.remove('show');
+        return;
+    }
+    const tr = t();
+    const labels = { viral: tr.boostViral, marketing: tr.boostMarketing, netdown: tr.boostNetDown, hype: tr.boostHype };
+    const text = boosts.map(b => `${fill(labels[b.type], { mult: b.mult })} (${Math.ceil((b.endsAt - now) / 1000)}s)`).join('   ');
+    setTxt('event-banner', text);
+    banner.classList.add('show');
+    banner.classList.toggle('bad', boosts.every(b => b.mult < 1));
+}
+
+// Números e botões: atualizados várias vezes por segundo.
 function updateUI() {
-    const t = i18n[gameState.lang];
-
-    const setTxt = (id, txt) => {
-        const el = document.getElementById(id);
-        if (el && txt !== undefined) el.innerText = txt;
-    };
-
-    setTxt('live-badge-text', t.liveBadge);
-    setTxt('label-total-views', t.totalViews);
-    setTxt('label-vps', t.vps);
-    setTxt('label-streaming', t.streaming);
-    setTxt('rec-btn-title', t.recTitle);
-    setTxt('rec-btn-sub', t.recSub);
-    setTxt('event-banner', t.viralBanner);
-    setTxt('chat-header', t.chatHeader);
-    setTxt('toast-header', t.toastHeader);
-    setTxt('title-upgrades', t.titleUpgrades);
-    setTxt('label-donations-title', t.donationsTitle);
-    setTxt('label-news-title', t.newsTitle);
-    setTxt('label-events-subtext', t.eventsSubtext);
-    setTxt('edit-profile-btn', t.editProfileBtn);
-    setTxt('save-btn', t.saveBtn);
-    setTxt('reset-btn', t.resetBtn);
-    setTxt('title-stream', t.titleStream);
-    setTxt('tab-events-btn', t.tabEvents);
-    setTxt('tab-achievements-btn', t.tabAchievements);
-    setTxt('label-money-title', t.labelMoneyTitle);
-    setTxt('title-achievements-progress', t.totalProgress);
-
-    setTxt('title-houses', t.titleHouses);
-    setTxt('title-cars', t.titleCars);
-    setTxt('title-lifestyle', t.titleLifestyle);
-    setTxt('title-merch', t.titleMerch);
-    setTxt('subtext-merch', t.subtextMerch);
-    setTxt('title-marketing', t.titleMarketing);
-    setTxt('subtext-marketing', t.subtextMarketing);
-
-    setTxt('banner-life-title', t.bannerLife);
-    setTxt('banner-merch-title', t.bannerMerch);
-    setTxt('banner-marketing-title', t.bannerMarketing);
-
-    setTxt('sound-btn', `${t.sfxBtn} ${gameState.soundEnabled ? t.on : t.off}`);
-    setTxt('music-btn', `${t.musicBtn} ${gameState.musicEnabled ? t.on : t.off}`);
+    const tr = t();
+    const subs = getSubs();
+    const mult = getMultiplier();
 
     setTxt('views-display', formatNumber(gameState.views));
-    setTxt('vps-display', formatNumber(gameState.viewsPerSecond * gameState.multiplier));
-    setTxt('balance-display', `€ ${(gameState.money || 0).toFixed(2)}${gameState.moneyPerSecond > 0 ? ` (+€${gameState.moneyPerSecond.toFixed(1)}/s)` : ''}`);
-    
-    let baseSubs = Math.floor(Math.sqrt(gameState.totalViews));
-    let subs = baseSubs + (gameState.bonusSubscribers || 0);
-    setTxt('subscribers-display', `👥 ${formatNumber(subs)} ${t.subs}`);
-
+    setTxt('vps-display', formatNumber(derived.viewsPerSecond * mult));
+    setTxt('balance-display', formatMoney(gameState.money));
+    setTxt('money-rate', derived.moneyPerSecond > 0 ? `+${formatMoney(derived.moneyPerSecond)}/s` : '');
+    setTxt('subscribers-display', `👥 ${formatNumber(subs)} ${tr.subs}`);
+    setTxt('channel-name-text', gameState.userProfile.name || 'Viral Streamer');
     const u = gameState.userProfile;
-    const chName = document.getElementById('channel-name');
-    if (chName && chName.childNodes[0]) {
-        chName.childNodes[0].nodeValue = `${u.name || 'Viral Streamer'} `;
-    }
-    setTxt('user-info-display', `${u.category || 'Games'} • ${u.age || 20} ${t.yearsOld}`);
+    setTxt('user-info-display', `${tr.categoryShort[u.category] || ''} • ${u.age || 20} ${tr.yearsOld}`);
+    setTxt('sound-btn', `${tr.sfxBtn} ${gameState.soundEnabled ? tr.on : tr.off}`);
+    setTxt('music-btn', `${tr.musicBtn} ${gameState.musicEnabled ? tr.musicOn : tr.musicOff}`);
 
     updateRankAndAvatar(subs);
-    checkAchievementsAndPlaque(subs);
     checkPlaques(subs);
-    updateNavigationButtons();
+    updateNavigationButtons(subs);
     updateUpgradeButtonsState();
     updateEventButtonsState();
     updateLifeButtonsState();
     updateMerchButtonsState();
     updateMarketingButtonsState();
     updateInteractCooldownBtn();
-    renderAchievements();
+    updateBoostBanner();
 }
 
-function checkAchievementsAndPlaque(subs) {
-    if (gameState.totalViews >= 100) unlockAchievement('views_100');
-    if (gameState.totalViews >= 1000000) unlockAchievement('views_1m');
-    if (subs >= 50000) unlockAchievement('subs_50k');
-    if (subs >= 1000) unlockAchievement('subs_1k');
+// --- NAVEGAÇÃO ENTRE LOCAIS ---
+function switchLocation(key) {
+    if (getSubs() < (LOCATION_LOCKS[key] || 0)) return;
+    gameState.currentLocation = key;
+    document.querySelectorAll('.location-section').forEach(sec => sec.classList.add('hidden'));
+    document.querySelectorAll('.nav-loc-btn').forEach(btn => btn.classList.remove('active'));
+    $(`location-${key}`).classList.remove('hidden');
+    $(`nav-btn-${key}`).classList.add('active');
+    document.body.classList.toggle('in-studio', key === 'studio');
 }
 
-const clickBtn = document.getElementById('click-btn');
-if (clickBtn) {
-    clickBtn.addEventListener('click', (e) => {
-        if (audioCtx.state === 'suspended') audioCtx.resume();
-
-        let gained = gameState.viewsPerClick * gameState.multiplier;
-        gameState.views += gained;
-        gameState.totalViews += gained;
-
-        playClickSFX();
-        unlockAchievement('rec_1');
-        createFloatText(e, `+${formatNumber(gained)}`);
-        updateUI();
+function updateNavigationButtons(subs) {
+    const tr = t();
+    const labels = { life: tr.navLife, merch: tr.navMerch, marketing: tr.navMarketing };
+    Object.keys(labels).forEach(key => {
+        const btn = $(`nav-btn-${key}`);
+        const unlocked = subs >= LOCATION_LOCKS[key];
+        btn.disabled = !unlocked;
+        setTxt(`nav-label-${key}`, unlocked ? labels[key] : fill(tr.reqLock, { subs: formatNumber(LOCATION_LOCKS[key]) }));
     });
 }
 
+// --- BOTÃO DE GRAVAR ---
+const clickBtn = $('click-btn');
+let recentClicks = [];
+
+clickBtn.addEventListener('click', (e) => {
+    const gained = derived.viewsPerClick * getMultiplier();
+    addViews(gained);
+    gameState.stats.clicks++;
+
+    const now = Date.now();
+    recentClicks = recentClicks.filter(ts => now - ts < 3000);
+    recentClicks.push(now);
+    if (recentClicks.length >= 20) unlockAchievement('speed_clicker');
+
+    // Pequena hipótese de um vídeo ficar viral
+    if (Math.random() < 0.002 && !boosts.some(b => b.type === 'viral')) triggerViral();
+
+    playClickSFX();
+    createFloatText(e, `+${formatNumber(gained)}`);
+    updateUI();
+});
+
 function createFloatText(e, text) {
-    if (!clickBtn) return;
     const rect = clickBtn.getBoundingClientRect();
     const floatEl = document.createElement('div');
     floatEl.className = 'float-text';
-    floatEl.innerText = text;
-
-    let x = e.clientX ? e.clientX - rect.left : rect.width / 2;
-    let y = e.clientY ? e.clientY - rect.top : rect.height / 2;
-
-    floatEl.style.left = `${rect.left + x - 20}px`;
-    floatEl.style.top = `${rect.top + y - 20}px`;
-
+    floatEl.textContent = text;
+    const x = e.clientX || rect.left + rect.width / 2;
+    const y = e.clientY || rect.top + rect.height / 2;
+    floatEl.style.left = `${x - 20}px`;
+    floatEl.style.top = `${y - 20}px`;
     document.body.appendChild(floatEl);
     setTimeout(() => floatEl.remove(), 800);
 }
 
+// --- CARTÕES (função comum) ---
+function makeCard({ title, tag, tagId, desc, descId, cost, costId, btnId, btnText, className = 'upgrade-card', extra = '' }) {
+    const card = document.createElement('div');
+    card.className = className;
+    card.innerHTML = `
+        <div class="card-header-row">
+            <span class="card-title"></span>
+            ${tag !== undefined ? `<span class="count-tag" ${tagId ? `id="${tagId}"` : ''}></span>` : ''}
+        </div>
+        <span class="card-desc" ${descId ? `id="${descId}"` : ''}></span>
+        ${extra}
+        <div class="card-footer-row">
+            <span class="cost-tag" ${costId ? `id="${costId}"` : ''}></span>
+            <button class="btn-buy-action" id="${btnId}"></button>
+        </div>`;
+    card.querySelector('.card-title').textContent = title;
+    if (tag !== undefined) card.querySelector('.count-tag').textContent = tag;
+    card.querySelector('.card-desc').textContent = desc;
+    card.querySelector('.cost-tag').textContent = cost;
+    card.querySelector('.btn-buy-action').textContent = btnText;
+    return card;
+}
+
+// --- EQUIPAMENTO ---
+function upgradeDesc(i) {
+    const tr = t();
+    const up = gameState.upgrades[i];
+    const unit = UPGRADES[i].vpc ? tr.perClick : tr.perSec;
+    const gains = upgradeGain(i, up.count);
+    return `${tr.upgrades[i].desc} · ${gains > 0 ? `${tr.current}: +${formatNumber(gains)} ${unit}` : tr.notBought}`;
+}
+
 function buildUpgradesDOM() {
-    const listEl = document.getElementById('upgrades-list');
-    if (!listEl) return;
+    const listEl = $('upgrades-list');
     listEl.innerHTML = '';
-    const t = i18n[gameState.lang];
-
-    gameState.upgrades.forEach((up, index) => {
-        const upText = t.upgrades[index];
-        const card = document.createElement('div');
-        card.className = 'upgrade-card';
-
-        let currentLevel = up.count;
-        let efficiencyMultiplier = 1 + (currentLevel > 0 ? (currentLevel - 1) * 0.12 : 0);
-        let baseValues = [1, 1, 8, 45, 200, 1100, 6000];
-        let currentGains = currentLevel > 0 ? Math.floor(baseValues[index] * currentLevel * efficiencyMultiplier) : 0;
-        let unitText = index === 0 ? 'View/click' : 'Views/sec';
-
-        card.innerHTML = `
-            <div class="card-header-row">
-                <span class="card-title">${upText.name}</span>
-                <span class="count-tag" id="up-count-${index}">${t.level} ${up.count}</span>
-            </div>
-            <span class="card-desc">${upText.desc} (${currentGains > 0 ? `Atual: +${formatNumber(currentGains)}${unitText}` : 'Nível 0'})</span>
-            <div class="card-footer-row">
-                <span class="cost-tag" id="up-cost-${index}">👁️ ${formatNumber(up.cost)}</span>
-                <button class="btn-buy-action" id="up-btn-${index}">${t.buyBtnText}</button>
-            </div>
-        `;
-
+    const tr = t();
+    gameState.upgrades.forEach((up, i) => {
+        const card = makeCard({
+            title: tr.upgrades[i].name, tag: `${tr.level} ${up.count}`, tagId: `up-count-${i}`,
+            desc: upgradeDesc(i), descId: `up-desc-${i}`,
+            cost: `👁️ ${formatNumber(up.cost)}`, costId: `up-cost-${i}`,
+            btnId: `up-btn-${i}`, btnText: tr.buyBtnText
+        });
         listEl.appendChild(card);
-        document.getElementById(`up-btn-${index}`).onclick = () => buyUpgrade(index);
+        $(`up-btn-${i}`).onclick = () => buyUpgrade(i);
     });
 }
 
 function updateUpgradeButtonsState() {
-    const t = i18n[gameState.lang];
-    gameState.upgrades.forEach((up, index) => {
-        const btn = document.getElementById(`up-btn-${index}`);
-        const costTag = document.getElementById(`up-cost-${index}`);
-        const countTag = document.getElementById(`up-count-${index}`);
-
+    const tr = t();
+    gameState.upgrades.forEach((up, i) => {
+        const btn = $(`up-btn-${i}`);
         if (btn) btn.disabled = gameState.views < up.cost;
-        if (costTag) costTag.innerText = `👁️ ${formatNumber(up.cost)}`;
-        if (countTag) countTag.innerText = `${t.level} ${up.count}`;
+        setTxt(`up-cost-${i}`, `👁️ ${formatNumber(up.cost)}`);
+        setTxt(`up-count-${i}`, `${tr.level} ${up.count}`);
     });
 }
 
-function buyUpgrade(index) {
-    let up = gameState.upgrades[index];
-    if (gameState.views >= up.cost) {
-        gameState.views -= up.cost;
-        up.count++;
-        recalculateStats();
-        up.cost = Math.floor(up.cost * 1.25);
-        playBuySFX();
-        unlockAchievement('upgrade_first');
-        buildUpgradesDOM();
-        updateUI();
-        saveGame();
-    }
+function buyUpgrade(i) {
+    const up = gameState.upgrades[i];
+    if (gameState.views < up.cost) return;
+    gameState.views -= up.cost;
+    up.count++;
+    up.cost = Math.floor(up.cost * 1.25);
+    recalculateStats();
+    playBuySFX();
+    setTxt(`up-desc-${i}`, upgradeDesc(i));
+    checkAchievements();
+    updateUI();
+    saveGame();
 }
 
-function buildLifeDOM() {
-    const housesEl = document.getElementById('houses-list');
-    const carsEl = document.getElementById('cars-list');
-    const socialEl = document.getElementById('social-list');
-    const t = i18n[gameState.lang];
-
-    if (housesEl) {
-        housesEl.innerHTML = '';
-        t.houses.forEach((h, idx) => {
-            const card = document.createElement('div');
-            card.className = 'upgrade-card';
-            card.innerHTML = `
-                <div class="card-header-row">
-                    <span class="card-title">${h.name}</span>
-                    <span class="count-tag" id="house-count-${idx}">${t.level} ${gameState.houses[idx].count}</span>
-                </div>
-                <span class="card-desc">${h.desc}</span>
-                <div class="card-footer-row">
-                    <span class="cost-tag">€ ${h.cost}</span>
-                    <button class="btn-buy-action" id="house-btn-${idx}">${t.buyBtnText}</button>
-                </div>
-            `;
-            housesEl.appendChild(card);
-            document.getElementById(`house-btn-${idx}`).onclick = () => buyHouse(idx);
-        });
-    }
-
-    if (carsEl) {
-        carsEl.innerHTML = '';
-        t.cars.forEach((c, idx) => {
-            const card = document.createElement('div');
-            card.className = 'upgrade-card';
-            card.innerHTML = `
-                <div class="card-header-row">
-                    <span class="card-title">${c.name}</span>
-                    <span class="count-tag" id="car-count-${idx}">${t.level} ${gameState.cars[idx].count}</span>
-                </div>
-                <span class="card-desc">${c.desc}</span>
-                <div class="card-footer-row">
-                    <span class="cost-tag">€ ${c.cost}</span>
-                    <button class="btn-buy-action" id="car-btn-${idx}">${t.buyBtnText}</button>
-                </div>
-            `;
-            carsEl.appendChild(card);
-            document.getElementById(`car-btn-${idx}`).onclick = () => buyCar(idx);
-        });
-    }
-
-    if (socialEl) {
-        socialEl.innerHTML = '';
-        t.lifestyle.forEach((s, idx) => {
-            const card = document.createElement('div');
-            card.className = 'upgrade-card';
-            card.innerHTML = `
-                <div class="card-header-row">
-                    <span class="card-title">${s.name}</span>
-                </div>
-                <span class="card-desc">${s.desc}</span>
-                <div class="card-footer-row">
-                    <span class="cost-tag">€ ${s.cost}</span>
-                    <button class="btn-buy-action" id="social-btn-${idx}">${t.joinText}</button>
-                </div>
-            `;
-            socialEl.appendChild(card);
-            document.getElementById(`social-btn-${idx}`).onclick = () => launchSocialCutscene(idx);
-        });
-    }
-}
-
-function updateLifeButtonsState() {
-    const t = i18n[gameState.lang];
-    t.houses.forEach((h, idx) => {
-        const btn = document.getElementById(`house-btn-${idx}`);
-        if (btn) btn.disabled = gameState.money < h.cost;
-    });
-    t.cars.forEach((c, idx) => {
-        const btn = document.getElementById(`car-btn-${idx}`);
-        if (btn) btn.disabled = gameState.money < c.cost;
-    });
-    t.lifestyle.forEach((s, idx) => {
-        const btn = document.getElementById(`social-btn-${idx}`);
-        if (btn) btn.disabled = gameState.money < s.cost;
-    });
-}
-
-function buyHouse(idx) {
-    const h = i18n[gameState.lang].houses[idx];
-    if (gameState.money >= h.cost) {
-        gameState.money -= h.cost;
-        gameState.houses[idx].count++;
-        playBuySFX();
-        updateUI();
-        saveGame();
-    }
-}
-
-function buyCar(idx) {
-    const c = i18n[gameState.lang].cars[idx];
-    const bonuses = [10, 25, 50, 150, 500, 5000, 25000, 100000];
-    if (gameState.money >= c.cost) {
-        gameState.money -= c.cost;
-        gameState.cars[idx].count++;
-        gameState.bonusSubscribers += bonuses[idx];
-        playBuySFX();
-        addNewsItem(`🏎️ Veículo adquirido: ${c.name}! +${bonuses[idx]} subs!`);
-        updateUI();
-        saveGame();
-    }
-}
-
-function launchSocialCutscene(idx) {
-    const t = i18n[gameState.lang];
-    const s = t.lifestyle[idx];
-    const stories = t.socialStories;
-    if (!stories || !stories[idx]) return;
-    if (gameState.money < s.cost) return;
-
-    gameState.money -= s.cost;
-    const story = stories[idx];
-
-    const modal = document.getElementById('cutscene-modal');
-    document.getElementById('cut-badge').innerText = story.badge;
-    document.getElementById('cut-title').innerText = story.title;
-    document.getElementById('cut-npc-name').innerText = story.npcName;
-    document.getElementById('cut-npc-avatar').innerText = story.avatar;
-    document.getElementById('cut-dialogue').innerText = `"${story.dialogue}"`;
-
-    const choicesContainer = document.getElementById('cut-choices');
-    choicesContainer.innerHTML = '';
-
-    story.choices.forEach((choice) => {
-        const btn = document.createElement('button');
-        btn.className = 'choice-btn';
-        btn.innerText = choice.text;
-
-        btn.onclick = () => {
-            gameState.bonusSubscribers = (gameState.bonusSubscribers || 0) + choice.bonusSubs;
-            gameState.lifestyle[idx].count++;
-
-            modal.classList.add('hidden');
-            playBuySFX();
-            showAchievementToast(`+${choice.bonusSubs} Subs! ${choice.feedback}`);
-            addNewsItem(`❤️ ${story.title}: +${choice.bonusSubs} subs!`);
-
-            updateUI();
-            saveGame();
-        };
-
-        choicesContainer.appendChild(btn);
-    });
-
-    modal.classList.remove('hidden');
-}
-
-function buildMerchDOM() {
-    const listEl = document.getElementById('merch-list');
-    if (!listEl) return;
-    listEl.innerHTML = '';
-    const t = i18n[gameState.lang];
-
-    t.merch.forEach((m, idx) => {
-        const card = document.createElement('div');
-        card.className = 'upgrade-card';
-        card.innerHTML = `
-            <div class="card-header-row">
-                <span class="card-title">${m.name}</span>
-                <span class="count-tag" id="merch-count-${idx}">${t.level} ${gameState.merch[idx].count}</span>
-            </div>
-            <span class="card-desc">${m.desc}</span>
-            <div class="card-footer-row">
-                <span class="cost-tag">€ ${m.cost}</span>
-                <button class="btn-buy-action" id="merch-btn-${idx}">${t.buyBtnText}</button>
-            </div>
-        `;
-        listEl.appendChild(card);
-        document.getElementById(`merch-btn-${idx}`).onclick = () => buyMerch(idx);
-    });
-}
-
-function updateMerchButtonsState() {
-    const t = i18n[gameState.lang];
-    t.merch.forEach((m, idx) => {
-        const btn = document.getElementById(`merch-btn-${idx}`);
-        if (btn) btn.disabled = gameState.money < m.cost;
-    });
-}
-
-function buyMerch(idx) {
-    const m = i18n[gameState.lang].merch[idx];
-    if (gameState.money >= m.cost) {
-        gameState.money -= m.cost;
-        gameState.merch[idx].count++;
-        recalculateMerchIncome();
-        playBuySFX();
-        updateUI();
-        saveGame();
-    }
-}
-
-function buildMarketingDOM() {
-    const listEl = document.getElementById('marketing-list');
-    if (!listEl) return;
-    listEl.innerHTML = '';
-    const t = i18n[gameState.lang];
-
-    t.marketing.forEach((m, idx) => {
-        const card = document.createElement('div');
-        card.className = 'upgrade-card';
-        card.innerHTML = `
-            <div class="card-header-row">
-                <span class="card-title">${m.name}</span>
-            </div>
-            <span class="card-desc">${m.desc}</span>
-            <div class="card-footer-row">
-                <span class="cost-tag">€ ${m.cost}</span>
-                <button class="btn-buy-action" id="marketing-btn-${idx}">${t.participateText}</button>
-            </div>
-        `;
-        listEl.appendChild(card);
-        document.getElementById(`marketing-btn-${idx}`).onclick = () => triggerMarketing(idx);
-    });
-}
-
-function updateMarketingButtonsState() {
-    const t = i18n[gameState.lang];
-    t.marketing.forEach((m, idx) => {
-        const btn = document.getElementById(`marketing-btn-${idx}`);
-        if (btn) btn.disabled = gameState.money < m.cost;
-    });
-}
-
-function triggerMarketing(idx) {
-    const m = i18n[gameState.lang].marketing[idx];
-    if (gameState.money >= m.cost) {
-        gameState.money -= m.cost;
-        gameState.multiplier = m.mult;
-        playBuySFX();
-        updateUI();
-
-        setTimeout(() => {
-            gameState.multiplier = 1;
-            updateUI();
-        }, m.duration * 1000);
-    }
+// --- EVENTOS & COLABS ---
+function eventMaxMult(id) {
+    const stories = t().eventStories[id] || [];
+    let max = 1;
+    stories.forEach(s => s.choices.forEach(c => { if (c.mult > max) max = c.mult; }));
+    return max;
 }
 
 function buildEventsDOM() {
-    const listEl = document.getElementById('events-list');
-    if (!listEl) return;
+    const listEl = $('events-list');
     listEl.innerHTML = '';
-    const t = i18n[gameState.lang];
-
-    gameState.events.forEach((ev, index) => {
-        const evText = t.events[index];
-        const card = document.createElement('div');
-        card.className = 'event-card';
-
-        card.innerHTML = `
-            <div class="card-header-row">
-                <span class="card-title">${evText.name}</span>
-                <span class="count-tag" id="ev-count-${index}">x${ev.count}</span>
-            </div>
-            <span class="card-desc">${evText.desc}</span>
-            <span class="event-bonus">${t.bonusUpTo} +${formatNumber(ev.baseSubBonus * 2.5)} ${t.subsAbbrev}</span>
-            <div class="card-footer-row">
-                <span class="cost-tag">👁️ ${formatNumber(ev.cost)}</span>
-                <button class="btn-buy-action" id="ev-btn-${index}">${t.participateText}</button>
-            </div>
-        `;
-
+    const tr = t();
+    gameState.events.forEach((ev, i) => {
+        const conf = EVENTS[i];
+        const bonus = `${tr.bonusUpTo} +${formatNumber(conf.baseSubBonus * eventMaxMult(conf.id))} ${tr.subsShort}`;
+        const card = makeCard({
+            className: 'event-card',
+            title: tr.events[i].name, tag: `x${ev.count}`, tagId: `ev-count-${i}`,
+            desc: tr.events[i].desc,
+            extra: `<span class="event-bonus">${bonus}</span>`,
+            cost: `👁️ ${formatNumber(ev.cost)}`, costId: `ev-cost-${i}`,
+            btnId: `ev-btn-${i}`, btnText: tr.participateText
+        });
         listEl.appendChild(card);
-        document.getElementById(`ev-btn-${index}`).onclick = () => launchCutsceneEvent(index);
+        $(`ev-btn-${i}`).onclick = () => launchEvent(i);
     });
 }
 
 function updateEventButtonsState() {
-    const t = i18n[gameState.lang];
-    gameState.events.forEach((ev, index) => {
-        const btn = document.getElementById(`ev-btn-${index}`);
+    gameState.events.forEach((ev, i) => {
+        const btn = $(`ev-btn-${i}`);
         if (btn) btn.disabled = gameState.views < ev.cost;
+        setTxt(`ev-cost-${i}`, `👁️ ${formatNumber(ev.cost)}`);
+        setTxt(`ev-count-${i}`, `x${ev.count}`);
     });
 }
 
-function launchCutsceneEvent(index) {
-    let ev = gameState.events[index];
-    if (gameState.views < ev.cost) return;
-
+function launchEvent(i) {
+    const ev = gameState.events[i];
+    const conf = EVENTS[i];
+    if (gameState.views < ev.cost || isModalOpen()) return;
     gameState.views -= ev.cost;
     ev.count++;
+    ev.cost = Math.floor(ev.cost * 1.35);
 
-    const t = i18n[gameState.lang];
-    const storiesArray = t.eventStories[ev.id] || t.eventStories.collab;
-    const cutData = storiesArray[Math.floor(Math.random() * storiesArray.length)];
-
-    const modal = document.getElementById('cutscene-modal');
-    document.getElementById('cut-badge').innerText = cutData.badge;
-    document.getElementById('cut-title').innerText = cutData.title;
-    document.getElementById('cut-npc-name').innerText = cutData.npcName;
-    document.getElementById('cut-npc-avatar').innerText = cutData.avatar;
-    document.getElementById('cut-dialogue').innerText = `"${cutData.dialogue}"`;
-
-    const choicesContainer = document.getElementById('cut-choices');
-    choicesContainer.innerHTML = '';
-
-    cutData.choices.forEach((choice) => {
-        const btn = document.createElement('button');
-        btn.className = 'choice-btn';
-        btn.innerText = choice.text;
-
-        btn.onclick = () => {
-            let gainedSubs = Math.floor(ev.baseSubBonus * choice.bonusMult);
-            gameState.bonusSubscribers = (gameState.bonusSubscribers || 0) + gainedSubs;
-            ev.cost = Math.floor(ev.cost * 1.35);
-
-            modal.classList.add('hidden');
-            playBuySFX();
-            showAchievementToast(`+${formatNumber(gainedSubs)} Subs! ${choice.feedback}`);
-            addNewsItem(`💥 ${cutData.title}: +${formatNumber(gainedSubs)} subs!`);
-
-            if (index === 0) unlockAchievement('collab_first');
-            if (index === 1) unlockAchievement('event_first');
-
-            updateUI();
-            saveGame();
-        };
-
-        choicesContainer.appendChild(btn);
+    const story = pickStory(t().eventStories[conf.id], 'ev-' + conf.id);
+    openStory(story, (outcome) => {
+        const subs = Math.floor(conf.baseSubBonus * (outcome.mult || 1));
+        gameState.bonusSubscribers += subs;
+        addNewsItem(fill(t().newsEvent, { title: story.title, subs: '+' + formatNumber(subs) }));
+        return { subs };
     });
-
-    modal.classList.remove('hidden');
 }
 
-document.getElementById('interact-fans-btn').addEventListener('click', () => {
-    const now = Date.now();
-    if (now < gameState.interactCooldownEnd) return;
-
-    const t = i18n[gameState.lang];
-    const fanStories = t.fanStories;
-    const story = fanStories[Math.floor(Math.random() * fanStories.length)];
-
-    const modal = document.getElementById('cutscene-modal');
-    document.getElementById('cut-badge').innerText = story.badge;
-    document.getElementById('cut-title').innerText = story.title;
-    document.getElementById('cut-npc-name').innerText = story.npcName;
-    document.getElementById('cut-npc-avatar').innerText = story.avatar;
-    document.getElementById('cut-dialogue').innerText = `"${story.dialogue}"`;
-
-    const choicesContainer = document.getElementById('cut-choices');
-    choicesContainer.innerHTML = '';
-
-    story.choices.forEach((choice) => {
-        const btn = document.createElement('button');
-        btn.className = 'choice-btn';
-        btn.innerText = choice.text;
-
-        btn.onclick = () => {
-            gameState.bonusSubscribers = (gameState.bonusSubscribers || 0) + choice.bonusSubs;
-            gameState.money = (gameState.money || 0) + choice.money;
-            gameState.interactCooldownEnd = Date.now() + 45000;
-
-            modal.classList.add('hidden');
-            playBuySFX();
-            showAchievementToast(`+${choice.bonusSubs} Subs! ${choice.feedback}`);
-
-            updateUI();
-            saveGame();
-        };
-
-        choicesContainer.appendChild(btn);
+// --- VIDA PESSOAL ---
+function buildLifeDOM() {
+    const tr = t();
+    const housesEl = $('houses-list');
+    housesEl.innerHTML = '';
+    HOUSES.forEach((h, i) => {
+        housesEl.appendChild(makeCard({
+            title: tr.houses[i].name, desc: tr.houseEffects[i],
+            cost: formatMoney(h.cost), btnId: `house-btn-${i}`, btnText: tr.buyBtnText
+        }));
+        $(`house-btn-${i}`).onclick = () => buyHouse(i);
     });
 
-    modal.classList.remove('hidden');
-});
+    const carsEl = $('cars-list');
+    carsEl.innerHTML = '';
+    CARS.forEach((c, i) => {
+        carsEl.appendChild(makeCard({
+            title: tr.cars[i], desc: fill(tr.carDesc, { subs: formatNumber(c.subs) }),
+            cost: formatMoney(c.cost), btnId: `car-btn-${i}`, btnText: tr.buyBtnText
+        }));
+        $(`car-btn-${i}`).onclick = () => buyCar(i);
+    });
 
-function updateInteractCooldownBtn() {
-    const btn = document.getElementById('interact-fans-btn');
+    const socialEl = $('social-list');
+    socialEl.innerHTML = '';
+    LIFESTYLE.forEach((s, i) => {
+        socialEl.appendChild(makeCard({
+            title: tr.lifestyle[i].name, tag: `x${gameState.lifestyle[i]}`, tagId: `social-count-${i}`,
+            desc: tr.lifestyle[i].desc,
+            cost: formatMoney(s.cost), btnId: `social-btn-${i}`, btnText: tr.joinText
+        }));
+        $(`social-btn-${i}`).onclick = () => launchSocial(i);
+    });
+}
+
+function setOwnedButton(btn, owned, cost) {
     if (!btn) return;
-    const t = i18n[gameState.lang];
-    const remaining = Math.ceil((gameState.interactCooldownEnd - Date.now()) / 1000);
-
-    if (remaining > 0) {
-        btn.disabled = true;
-        btn.innerText = `⏳ ${t.cooldownWait} (${remaining}s)`;
-    } else {
-        btn.disabled = false;
-        btn.innerText = t.interactFansBtn;
-    }
+    const tr = t();
+    const text = owned ? tr.ownedText : tr.buyBtnText;
+    if (btn.textContent !== text) btn.textContent = text;
+    btn.classList.toggle('owned', owned);
+    btn.disabled = owned || gameState.money < cost;
 }
 
-function unlockAchievement(id) {
-    const index = gameState.achievements.findIndex(a => a.id === id);
-    if (index !== -1 && !gameState.achievements[index].unlocked) {
-        gameState.achievements[index].unlocked = true;
-        const title = i18n[gameState.lang].achievements[index].title;
-        showAchievementToast(title);
-        playAchievementSFX();
-        saveGame();
-    }
-}
-
-function showAchievementToast(title) {
-    const toast = document.getElementById('achievement-toast');
-    if (!toast) return;
-    document.getElementById('toast-desc').innerText = title;
-    toast.classList.remove('hidden');
-    setTimeout(() => toast.classList.add('hidden'), 3500);
-}
-
-function renderAchievements() {
-    const listEl = document.getElementById('achievements-list');
-    if (!listEl) return;
-    listEl.innerHTML = '';
-    const t = i18n[gameState.lang];
-
-    let unlockedCount = 0;
-    gameState.achievements.forEach((ach, idx) => {
-        if (ach.unlocked) unlockedCount++;
-        const achText = t.achievements[idx];
-        const card = document.createElement('div');
-        card.className = `achievement-card ${ach.unlocked ? 'unlocked' : ''}`;
-        card.innerHTML = `
-            <div class="achieve-icon">${ach.icon}</div>
-            <div class="achieve-info">
-                <h4>${achText.title} ${ach.unlocked ? '✅' : '🔒'}</h4>
-                <p>${achText.desc}</p>
-            </div>
-        `;
-        listEl.appendChild(card);
-    });
-
-    const achCount = document.getElementById('achievements-count');
-    if (achCount) achCount.innerText = `${unlockedCount}/${gameState.achievements.length}`;
-}
-
-const tabEventsBtn = document.getElementById('tab-events-btn');
-const tabAchievementsBtn = document.getElementById('tab-achievements-btn');
-const tabEventsContent = document.getElementById('tab-events-content');
-const tabAchievementsContent = document.getElementById('tab-achievements-content');
-
-if (tabEventsBtn && tabAchievementsBtn) {
-    tabEventsBtn.addEventListener('click', () => {
-        tabEventsBtn.classList.add('active');
-        tabAchievementsBtn.classList.remove('active');
-        tabEventsContent.classList.add('active');
-        tabAchievementsContent.classList.remove('active');
-    });
-    tabAchievementsBtn.addEventListener('click', () => {
-        tabAchievementsBtn.classList.add('active');
-        tabEventsBtn.classList.remove('active');
-        tabAchievementsContent.classList.add('active');
-        tabEventsContent.classList.remove('active');
+function updateLifeButtonsState() {
+    HOUSES.forEach((h, i) => setOwnedButton($(`house-btn-${i}`), gameState.houses[i], h.cost));
+    CARS.forEach((c, i) => setOwnedButton($(`car-btn-${i}`), gameState.cars[i], c.cost));
+    LIFESTYLE.forEach((s, i) => {
+        const btn = $(`social-btn-${i}`);
+        if (btn) btn.disabled = gameState.money < s.cost;
+        setTxt(`social-count-${i}`, `x${gameState.lifestyle[i]}`);
     });
 }
 
-setInterval(() => {
-    if (gameState.viewsPerSecond > 0) {
-        let gained = (gameState.viewsPerSecond / 10) * gameState.multiplier;
-        gameState.views += gained;
-        gameState.totalViews += gained;
-    }
-    if (gameState.moneyPerSecond > 0) {
-        gameState.money += (gameState.moneyPerSecond / 10);
-    }
+function buyHouse(i) {
+    if (gameState.houses[i] || gameState.money < HOUSES[i].cost) return;
+    gameState.money -= HOUSES[i].cost;
+    gameState.houses[i] = true;
+    recalculateStats();
+    playBuySFX();
+    addNewsItem(fill(t().newsHouse, { item: t().houses[i].name }));
+    checkAchievements();
     updateUI();
-}, 100);
+    saveGame();
+}
 
-const langSelect = document.getElementById('lang-select');
-if (langSelect) {
-    langSelect.addEventListener('change', (e) => {
-        gameState.lang = e.target.value;
-        resetChatForLanguage();
-        rebuildAllDOMs();
-        updateUI();
-        saveGame();
+function buyCar(i) {
+    if (gameState.cars[i] || gameState.money < CARS[i].cost) return;
+    gameState.money -= CARS[i].cost;
+    gameState.cars[i] = true;
+    gameState.bonusSubscribers += CARS[i].subs;
+    playBuySFX();
+    addNewsItem(fill(t().newsCar, { item: t().cars[i], subs: formatNumber(CARS[i].subs) }));
+    checkAchievements();
+    updateUI();
+    saveGame();
+}
+
+function launchSocial(i) {
+    if (gameState.money < LIFESTYLE[i].cost || isModalOpen()) return;
+    gameState.money -= LIFESTYLE[i].cost;
+    gameState.lifestyle[i]++;
+    const story = pickStory(t().socialStories[i], 'social-' + i);
+    openStory(story, (outcome) => {
+        const gains = applyFlatGains(outcome);
+        addNewsItem(`❤️ ${story.title}: ${signed(gains.subs, formatNumber)} ${t().subsShort}`);
+        return gains;
     });
+}
+
+// --- LOJA DE MERCH ---
+function buildMerchDOM() {
+    const listEl = $('merch-list');
+    listEl.innerHTML = '';
+    const tr = t();
+    MERCH.forEach((m, i) => {
+        listEl.appendChild(makeCard({
+            title: tr.merch[i].name, tag: `${tr.level} ${gameState.merch[i]}`, tagId: `merch-count-${i}`,
+            desc: fill(tr.merchDesc, { money: formatMoney(m.income) }),
+            cost: formatMoney(m.cost), btnId: `merch-btn-${i}`, btnText: tr.buyBtnText
+        }));
+        $(`merch-btn-${i}`).onclick = () => buyMerch(i);
+    });
+}
+
+function updateMerchButtonsState() {
+    const tr = t();
+    MERCH.forEach((m, i) => {
+        const btn = $(`merch-btn-${i}`);
+        if (btn) btn.disabled = gameState.money < m.cost;
+        setTxt(`merch-count-${i}`, `${tr.level} ${gameState.merch[i]}`);
+    });
+}
+
+function buyMerch(i) {
+    if (gameState.money < MERCH[i].cost) return;
+    gameState.money -= MERCH[i].cost;
+    gameState.merch[i]++;
+    recalculateStats();
+    playBuySFX();
+    if (gameState.merch[i] === 1) addNewsItem(fill(t().newsMerch, { item: t().merch[i].name }));
+    checkAchievements();
+    updateUI();
+    saveGame();
+}
+
+// --- MARKETING ---
+function buildMarketingDOM() {
+    const listEl = $('marketing-list');
+    listEl.innerHTML = '';
+    const tr = t();
+    MARKETING.forEach((m, i) => {
+        listEl.appendChild(makeCard({
+            title: tr.marketing[i].name,
+            desc: fill(tr.marketingDesc, { mult: m.mult, secs: m.secs }),
+            cost: formatMoney(m.cost), btnId: `marketing-btn-${i}`, btnText: tr.launchCampaign
+        }));
+        $(`marketing-btn-${i}`).onclick = () => triggerMarketing(i);
+    });
+}
+
+function updateMarketingButtonsState() {
+    MARKETING.forEach((m, i) => {
+        const btn = $(`marketing-btn-${i}`);
+        if (btn) btn.disabled = gameState.money < m.cost;
+    });
+}
+
+function triggerMarketing(i) {
+    const m = MARKETING[i];
+    if (gameState.money < m.cost) return;
+    gameState.money -= m.cost;
+    gameState.stats.marketing++;
+    addBoost('marketing', m.mult, m.secs);
+    playBuySFX();
+    addNewsItem(fill(t().newsMarketing, { item: t().marketing[i].name }));
+    checkAchievements();
+    updateUI();
+    saveGame();
 }
 
 function rebuildAllDOMs() {
@@ -1434,80 +1254,106 @@ function rebuildAllDOMs() {
     buildMarketingDOM();
 }
 
-const setupModal = document.getElementById('setup-modal');
-const setupForm = document.getElementById('setup-form');
-
-if (setupForm) {
-    setupForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-        gameState.userProfile.name = document.getElementById('input-name').value;
-        gameState.userProfile.gender = document.getElementById('input-gender').value;
-        gameState.userProfile.age = document.getElementById('input-age').value;
-        gameState.userProfile.category = document.getElementById('input-category').value;
-
-        setupModal.classList.add('hidden');
-        updateUI();
-        saveGame();
+// --- SEPARADORES (Eventos / Conquistas) ---
+function selectTab(name) {
+    ['events', 'achievements'].forEach(n => {
+        $(`tab-${n}-btn`).classList.toggle('active', n === name);
+        $(`tab-${n}-content`).classList.toggle('active', n === name);
     });
 }
+$('tab-events-btn').addEventListener('click', () => selectTab('events'));
+$('tab-achievements-btn').addEventListener('click', () => selectTab('achievements'));
 
-document.getElementById('edit-profile-btn').addEventListener('click', () => {
-    document.getElementById('input-name').value = gameState.userProfile.name || '';
-    document.getElementById('input-gender').value = gameState.userProfile.gender || 'Masculino';
-    document.getElementById('input-age').value = gameState.userProfile.age || 20;
-    document.getElementById('input-category').value = gameState.userProfile.category || 'Games';
-    setupModal.classList.remove('hidden');
+// --- CICLO PRINCIPAL ---
+let lastTick = Date.now();
+setInterval(() => {
+    const now = Date.now();
+    const dt = Math.min(1, (now - lastTick) / 1000); // segundos desde o último ciclo
+    lastTick = now;
+    if (derived.viewsPerSecond > 0) addViews(derived.viewsPerSecond * dt * getMultiplier());
+    if (derived.moneyPerSecond > 0) gameState.money += derived.moneyPerSecond * dt;
+    updateUI();
+}, 100);
+
+setInterval(() => {
+    checkAchievements();
+    updateAchievementsView();
+}, 1000);
+
+// Guardar automaticamente a cada 20 segundos e ao fechar a página
+setInterval(() => saveGame(), 20000);
+window.addEventListener('beforeunload', () => saveGame());
+
+// --- IDIOMA ---
+function setLanguage(lang) {
+    if (!I18N[lang]) return;
+    gameState.lang = lang;
+    applyLanguage();
+    saveGame();
+}
+$('lang-select').addEventListener('change', (e) => setLanguage(e.target.value));
+document.querySelectorAll('[data-login-lang]').forEach(btn => {
+    btn.addEventListener('click', () => setLanguage(btn.dataset.loginLang));
 });
 
-async function saveGame() {
+// --- PERFIL ---
+$('setup-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const p = gameState.userProfile;
+    p.name = $('input-name').value.trim().slice(0, 20) || 'Streamer';
+    p.gender = $('input-gender').value;
+    p.age = Math.min(99, Math.max(10, parseInt($('input-age').value, 10) || 20));
+    p.category = $('input-category').value;
+    closeModal('setup-modal');
+    updateSetupMode();
+    applyLanguage();
+    saveGame(true);
+});
+
+$('edit-profile-btn').addEventListener('click', () => {
+    const p = gameState.userProfile;
+    $('input-name').value = p.name || '';
+    $('input-gender').value = p.gender || 'Masculino';
+    $('input-age').value = p.age || 20;
+    $('input-category').value = p.category || 'Games';
+    updateSetupMode();
+    $('setup-modal').classList.remove('hidden');
+});
+
+// --- BOTÕES DO RODAPÉ ---
+$('save-btn').addEventListener('click', () => {
+    saveGame(true);
+    showToast(t().toastInfo, t().savedAlert, '💾');
+});
+
+$('reset-btn').addEventListener('click', () => {
+    if (!confirm(t().confirmReset)) return;
     try {
-        localStorage.setItem('viral_streamer_v10_save', JSON.stringify(gameState));
+        localStorage.removeItem(SAVE_KEY);
+        localStorage.removeItem(OLD_SAVE_KEY);
     } catch (e) {}
+    resetting = true; // impede que o jogo volte a guardar antes de recarregar
+    location.reload();
+});
 
-    const playerName = gameState?.userProfile?.name;
-    if (!playerName) return;
-
-    if (typeof supabaseClient !== 'undefined') {
-        try {
-            await supabaseClient.from('saves').upsert({ player_id: playerName, game_data: gameState });
-        } catch (err) {}
-    }
-}
-
-async function loadGame() {
-    const saved = localStorage.getItem('viral_streamer_v10_save');
-    if (saved) {
-        try {
-            const parsed = JSON.parse(saved);
-            gameState = { ...gameState, ...parsed };
-            recalculateStats();
-            recalculateMerchIncome();
-        } catch (e) {}
-    }
-
-    if (!gameState.userProfile || !gameState.userProfile.name) {
-        setupModal.classList.remove('hidden');
-    } else {
-        setupModal.classList.add('hidden');
-    }
-
-    if (langSelect && gameState.lang) langSelect.value = gameState.lang;
-    resetChatForLanguage();
-    rebuildAllDOMs();
-    switchLocation(gameState.currentLocation || 'studio');
-    updateUI();
-}
-
-document.getElementById('sound-btn').addEventListener('click', () => {
+$('sound-btn').addEventListener('click', () => {
     gameState.soundEnabled = !gameState.soundEnabled;
     updateUI();
+    saveGame();
 });
 
-document.getElementById('music-btn').addEventListener('click', () => {
-    if (audioCtx.state === 'suspended') audioCtx.resume();
+$('music-btn').addEventListener('click', () => {
+    wakeAudio();
     gameState.musicEnabled = !gameState.musicEnabled;
     updateUI();
+    saveGame();
 });
 
+// --- ARRANQUE ---
 loadGame();
-startBgMusic();
+if (!gameState.userProfile.name) $('setup-modal').classList.remove('hidden');
+lastRenderedRank = -1;
+applyLanguage();
+switchLocation(gameState.currentLocation || 'studio');
+checkAchievements();
+scheduleRandomEvent();
