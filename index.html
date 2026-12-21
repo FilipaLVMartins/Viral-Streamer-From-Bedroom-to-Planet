@@ -1,130 +1,118 @@
 <!DOCTYPE html>
-<html lang="pt">
+<html lang="pt-PT">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Viral Streamer: From Bedroom to Planet</title>
     <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="in-studio">
 
-    <!-- MODAL DE SETUP INICIAL DO PERFIL -->
-    <div id="setup-modal" class="modal-overlay">
+    <!-- ECRÃ INICIAL / EDITAR PERFIL -->
+    <div id="setup-modal" class="modal-overlay hidden">
         <div class="modal-card">
-            <div class="login-lang-selector" style="text-align: right; margin-bottom: 15px;">
-                <button type="button" onclick="changeLoginLang('pt')" style="cursor: pointer; padding: 5px 10px; border-radius: 5px; background: #2c2c3e; color: white; border: 1px solid #555;">🇵🇹 PT</button>
-                <button type="button" onclick="changeLoginLang('en')" style="cursor: pointer; padding: 5px 10px; border-radius: 5px; background: #2c2c3e; color: white; border: 1px solid #555; margin-left: 5px;">🇬🇧 EN</button>
+            <div class="login-lang-selector">
+                <button type="button" class="btn-lang" data-login-lang="pt">🇵🇹 PT</button>
+                <button type="button" class="btn-lang" data-login-lang="en">🇬🇧 EN</button>
             </div>
 
-            <h2 id="setup-title">🎮 Criar Canal de Stream</h2>
+            <h2 id="setup-title">🎮 Criar o Teu Canal</h2>
             <p id="setup-subtitle" class="modal-subtitle">Configura a tua identidade para começar a transmitir!</p>
-            
+
             <form id="setup-form">
                 <div class="form-group">
                     <label id="label-setup-name" for="input-name">Nome do Streamer / Canal</label>
-                    <input type="text" id="input-name" placeholder="Ex: PedroGamer, ClaraLive..." required maxLength="20">
+                    <input type="text" id="input-name" placeholder="Ex: PedroGamer, ClaraLive..." required maxlength="20">
                 </div>
                 <div class="form-row">
                     <div class="form-group">
-                        <label id="label-setup-gender" for="input-gender">Sexo do Avatar</label>
+                        <label id="label-setup-gender" for="input-gender">Género do Avatar</label>
                         <select id="input-gender" required>
-                            <option id="opt-gender-male" value="Masculino">Masculino ♂</option>
-                            <option id="opt-gender-female" value="Feminino">Feminino ♀</option>
-                            <option id="opt-gender-other" value="Outro">Outro ⚧</option>
+                            <option id="opt-gender-Masculino" value="Masculino">Masculino ♂</option>
+                            <option id="opt-gender-Feminino" value="Feminino">Feminino ♀</option>
+                            <option id="opt-gender-Outro" value="Outro">Outro ⚧</option>
                         </select>
                     </div>
                     <div class="form-group">
                         <label id="label-setup-age" for="input-age">Idade</label>
-                        <input type="number" id="input-age" placeholder="Ex: 20" min="10" max="99" required>
+                        <input type="number" id="input-age" placeholder="20" min="10" max="99" required>
                     </div>
                 </div>
                 <div class="form-group">
                     <label id="label-setup-category" for="input-category">Tipo de Conteúdo</label>
                     <select id="input-category" required>
-                        <option id="opt-cat-games" value="Games">🎮 Games / Jogos</option>
-                        <option id="opt-cat-vlogs" value="Vlogs">📹 Vlogs & Dia a Dia</option>
-                        <option id="opt-cat-tech" value="Tech">💻 Tecnologia & Hardware</option>
-                        <option id="opt-cat-irl" value="IRL">🎙️ Chat / IRL</option>
+                        <option id="opt-cat-Games" value="Games">🎮 Jogos</option>
+                        <option id="opt-cat-Vlogs" value="Vlogs">📹 Vlogs & Dia a Dia</option>
+                        <option id="opt-cat-Tech" value="Tech">💻 Tecnologia</option>
+                        <option id="opt-cat-IRL" value="IRL">🎙️ Conversa / IRL</option>
                     </select>
                 </div>
-                <button type="submit" id="btn-setup-start" class="btn-start">🚀 Iniciar Carreira de Streamer</button>
+                <button type="submit" id="btn-setup-start" class="btn-start">🚀 Começar a Carreira</button>
             </form>
         </div>
     </div>
 
-    <!-- MODAL DE INTERAÇÃO / CUTSCENE -->
+    <!-- CONVERSAS E EVENTOS -->
     <div id="cutscene-modal" class="modal-overlay hidden">
         <div class="modal-card cutscene-card">
             <div class="cutscene-header">
-                <span class="cutscene-badge" id="cut-badge">🎬 EVENTO EM DIRETO</span>
-                <h2 id="cut-title">Nome do Evento</h2>
+                <span class="cutscene-badge" id="cut-badge"></span>
+                <h2 id="cut-title"></h2>
             </div>
-            
             <div class="cutscene-body">
                 <div class="npc-box">
                     <div class="npc-avatar" id="cut-npc-avatar">👤</div>
                     <div class="npc-info">
-                        <h4 id="cut-npc-name">Nome do Personagem</h4>
-                        <p class="dialogue-bubble" id="cut-dialogue">"Texto do diálogo..."</p>
+                        <h4 id="cut-npc-name"></h4>
+                        <p class="dialogue-bubble" id="cut-dialogue"></p>
                     </div>
                 </div>
-
                 <div class="choices-container" id="cut-choices"></div>
+                <div class="cut-result hidden" id="cut-result">
+                    <h3 id="cut-result-title"></h3>
+                    <p id="cut-result-text"></p>
+                    <p class="cut-result-gains" id="cut-result-gains"></p>
+                    <button class="btn-start" id="cut-continue">Continuar</button>
+                </div>
             </div>
         </div>
     </div>
 
-    <!-- MODAL DA PLACA DE SUBSCRITORES TRADUZIDO SEM ERROS -->
+    <!-- PLACA DE SUBSCRITORES -->
     <div id="plaque-modal" class="modal-overlay hidden">
         <div class="modal-card plaque-card">
             <div class="plaque-frame">
                 <div class="plaque-icon" id="modal-plaque-icon">🏆</div>
-                <div class="plaque-header" id="modal-plaque-header">APRESENTADO A</div>
-                <div class="plaque-channel-name" id="plaque-user-name">NOME DO CANAL</div>
-                <div class="plaque-desc" id="plaque-category-desc">POR ULTRAPASSAR X SUBSCRITORES</div>
+                <div class="plaque-header" id="modal-plaque-header"></div>
+                <div class="plaque-channel-name" id="plaque-user-name"></div>
+                <div class="plaque-desc" id="plaque-category-desc"></div>
                 <div class="plaque-logo">STREAM AWARDS</div>
             </div>
-            <h2 id="plaque-title-text">PARABÉNS! GANHASTE UMA PLACA!</h2>
-            <p id="plaque-subtext">A tua comunidade continua a crescer!</p>
-            <button class="btn-start" id="close-plaque-btn">✨ Continuar a Transmitir</button>
+            <h2 id="plaque-title-text"></h2>
+            <p id="plaque-subtext"></p>
+            <button class="btn-start" id="close-plaque-btn"></button>
         </div>
     </div>
 
-    <!-- NOTIFICAÇÃO DE CONQUISTA (TOAST) -->
-    <div id="achievement-toast" class="achievement-toast hidden">
-        <div class="toast-icon">🏆</div>
+    <!-- NOTIFICAÇÃO -->
+    <div id="achievement-toast" class="achievement-toast hidden" role="status" aria-live="polite">
+        <div class="toast-icon" id="toast-icon">🏆</div>
         <div class="toast-content">
-            <span class="toast-title" id="toast-header">CONQUISTA DESBLOQUEADA!</span>
-            <span id="toast-desc" class="toast-desc">Primeira Vitória</span>
+            <span class="toast-title" id="toast-header"></span>
+            <span id="toast-desc" class="toast-desc"></span>
         </div>
     </div>
 
-    <!-- BARRA DE NAVEGAÇÃO DE LOCAIS -->
-    <nav class="location-nav">
-        <button class="nav-loc-btn active" id="nav-btn-studio" onclick="switchLocation('studio')">
-            🎙️ <span id="nav-label-studio">Estúdio</span>
-        </button>
-        <button class="nav-loc-btn" id="nav-btn-life" onclick="switchLocation('life')">
-            🏠 <span id="nav-label-life">Vida Pessoal</span>
-        </button>
-        <button class="nav-loc-btn" id="nav-btn-merch" onclick="switchLocation('merch')">
-            🛍️ <span id="nav-label-merch">Loja Merch</span>
-        </button>
-        <button class="nav-loc-btn" id="nav-btn-marketing" onclick="switchLocation('marketing')">
-            📢 <span id="nav-label-marketing">Marketing</span>
-        </button>
-    </nav>
-
-    <!-- CABEÇALHO PRINCIPAL -->
+    <!-- CABEÇALHO -->
     <header class="wide-header">
         <div class="channel-info">
-            <h1 id="channel-name">Viral Streamer <span class="live-badge" id="live-badge-text">● AO VIVO</span></h1>
-            <p class="subtitle"><span id="user-info-display">Canal</span> • <span id="rank-display">📍 Quarto da Mãe</span></p>
-            <p id="subscribers-display" class="subs-highlight">👥 0 Inscritos</p>
+            <h1 id="channel-name"><span id="channel-name-text">Viral Streamer</span> <span class="live-badge" id="live-badge-text">● AO VIVO</span></h1>
+            <p class="subtitle"><span id="user-info-display"></span> • <span id="rank-display"></span></p>
+            <p id="subscribers-display" class="subs-highlight">👥 0</p>
         </div>
         <div class="stats-container">
             <div class="stat-box">
-                <div class="stat-label" id="label-total-views">Views Acumuladas</div>
+                <div class="stat-label" id="label-total-views">Views</div>
                 <div class="stat-value" id="views-display">0</div>
             </div>
             <div class="stat-box">
@@ -133,174 +121,166 @@
             </div>
             <div class="stat-box">
                 <div class="stat-label" id="label-money-title">Saldo (€)</div>
-                <div class="stat-value" id="balance-display">€ 0.00</div>
+                <div class="stat-value" id="balance-display">0,00 €</div>
+                <div class="stat-sub" id="money-rate"></div>
             </div>
         </div>
     </header>
 
-    <!-- LOCAL 1: ESTÚDIO DE STREAMING -->
+    <!-- NAVEGAÇÃO ENTRE LOCAIS -->
+    <nav class="location-nav">
+        <button class="nav-loc-btn active" id="nav-btn-studio" onclick="switchLocation('studio')">🎙️ <span id="nav-label-studio">Estúdio</span></button>
+        <button class="nav-loc-btn" id="nav-btn-life" onclick="switchLocation('life')">🏠 <span id="nav-label-life">Vida Pessoal</span></button>
+        <button class="nav-loc-btn" id="nav-btn-merch" onclick="switchLocation('merch')">🛍️ <span id="nav-label-merch">Loja Merch</span></button>
+        <button class="nav-loc-btn" id="nav-btn-marketing" onclick="switchLocation('marketing')">📢 <span id="nav-label-marketing">Marketing</span></button>
+    </nav>
+
+    <!-- LOCAL 1: ESTÚDIO -->
     <main class="game-layout-wide location-section" id="location-studio">
         <section class="panel-box stream-panel">
-            <h3 class="panel-header-title" id="title-stream">📹 Ecrã de Transmissão</h3>
-            
+            <h3 class="panel-header-title" id="title-stream">📹 Ecrã do Direto</h3>
+
             <div class="stream-container">
                 <div class="stream-screen">
+                    <img src="img/room-0.svg" alt="" class="stream-layer" id="room-img">
+                    <img src="img/avatar-male.svg" alt="Streamer" class="stream-layer" id="main-stream-img">
+
                     <div class="webcam-overlay">
                         <span class="rec-dot">●</span> WEBCAM <span id="webcam-tier">CAM-1</span>
                     </div>
 
-                    <img src="" alt="Streamer" class="streamer-main-img" id="main-stream-img">
-
                     <div class="plaques-wall" id="plaques-wall">
-                        <div class="wall-plaque locked" id="wall-plaque-bronze" title="Bronze (1K)">🥉</div>
-                        <div class="wall-plaque locked" id="wall-plaque-silver" title="Prata (10K)">🥈</div>
-                        <div class="wall-plaque locked" id="wall-plaque-gold" title="Ouro (100K)">🥇</div>
-                        <div class="wall-plaque locked" id="wall-plaque-diamond" title="Diamante (1M)">💎</div>
-                        <div class="wall-plaque locked" id="wall-plaque-dark" title="Matéria Escura (10M)">👑</div>
+                        <div class="wall-plaque locked" id="wall-plaque-bronze">🥉</div>
+                        <div class="wall-plaque locked" id="wall-plaque-silver">🥈</div>
+                        <div class="wall-plaque locked" id="wall-plaque-gold">🥇</div>
+                        <div class="wall-plaque locked" id="wall-plaque-diamond">💎</div>
+                        <div class="wall-plaque locked" id="wall-plaque-dark">👑</div>
                     </div>
 
                     <div class="game-feed">
-                        <p><span id="label-streaming">🎮 A transmitir:</span> <span id="game-title">Pixel Quest 4K</span></p>
+                        <p><span id="label-streaming">🎮 A transmitir:</span> <span id="game-title"></span></p>
                     </div>
                 </div>
 
                 <div class="live-chat-column">
                     <div class="live-chat-box">
-                        <div class="chat-header" id="chat-header">💬 Chat da Live</div>
+                        <div class="chat-header" id="chat-header">💬 Chat do Direto</div>
                         <div class="chat-messages" id="chat-messages"></div>
                     </div>
-                    <button class="btn-interact-fans" id="interact-fans-btn">
-                        💬 Interagir com os Fãs
-                    </button>
+                    <button class="btn-interact-fans" id="interact-fans-btn">💬 Interagir com os Fãs</button>
                 </div>
             </div>
 
             <div class="community-subpanels">
-                <div class="subpanel-box donations-box">
-                    <div class="subpanel-header">
-                        <span id="label-donations-title">💰 Donativos & Saldo</span>
-                    </div>
+                <div class="subpanel-box">
+                    <div class="subpanel-header" id="label-donations-title">💰 Donativos</div>
                     <div class="donations-feed" id="donations-feed"></div>
                 </div>
-
-                <div class="subpanel-box news-box">
-                    <div class="subpanel-header" id="label-news-title">📰 Notícias do Streamer</div>
+                <div class="subpanel-box">
+                    <div class="subpanel-header" id="label-news-title">📰 Notícias do Canal</div>
                     <div class="news-feed" id="news-feed"></div>
                 </div>
             </div>
+            <!-- BOTÃO DE GRAVAR -->
+            <div class="center-record-dock" id="record-dock">
+                <div class="event-banner" id="event-banner"></div>
+                <button class="record-btn-red" id="click-btn">
+                    <span class="rec-title" id="rec-btn-title">GRAVAR / DIRETO</span>
+                    <span class="click-subtext" id="rec-btn-sub">CLICA PARA GERAR VIEWS</span>
+                </button>
+            </div>
         </section>
 
-        <section class="panel-box upgrades-panel">
-            <h3 class="panel-header-title" id="title-upgrades">⚡ Equipamentos & Equipas</h3>
+        <section class="panel-box side-panel upgrades-panel">
+            <h3 class="panel-header-title" id="title-upgrades">⚡ Equipamento & Equipa</h3>
             <div id="upgrades-list" class="scrollable-content"></div>
         </section>
 
-        <section class="panel-box right-activities-panel">
+        <section class="panel-box side-panel right-activities-panel">
             <div class="panel-tabs">
                 <button class="tab-btn active" id="tab-events-btn">🤝 Eventos & Colabs</button>
                 <button class="tab-btn" id="tab-achievements-btn">🏆 Conquistas</button>
             </div>
 
             <div class="tab-content active" id="tab-events-content">
-                <p class="tab-subtext" id="label-events-subtext">Gasta views para participar em eventos interativos e ganhar bónus de subscritores!</p>
+                <p class="tab-subtext" id="label-events-subtext"></p>
                 <div id="events-list" class="scrollable-content"></div>
             </div>
 
             <div class="tab-content" id="tab-achievements-content">
                 <div class="achieve-summary">
-                    <span id="title-achievements-progress">Progresso Total:</span> 
-                    <strong id="achievements-count">0/10</strong>
+                    <span id="title-achievements-progress">Progresso Total:</span>
+                    <strong id="achievements-count">0/0</strong>
                 </div>
                 <div id="achievements-list" class="scrollable-content"></div>
             </div>
         </section>
     </main>
 
-    <!-- LOCAL 2: VIDA PESSOAL COM IMAGEM DE CAPA -->
+    <!-- LOCAL 2: VIDA PESSOAL -->
     <main class="game-layout-wide location-section hidden" id="location-life">
         <div class="location-banner">
-            <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1600&q=80" alt="Personal Life Banner" class="location-banner-img">
-            <div class="banner-overlay">
-                <h2 id="banner-life-title">🏡 Mansão & Estilo de Vida</h2>
-            </div>
+            <img src="img/banner-life.svg" alt="" class="location-banner-img">
+            <div class="banner-overlay"><h2 id="banner-life-title">🏡 Casa & Estilo de Vida</h2></div>
         </div>
-
-        <section class="panel-box">
-            <h3 class="panel-header-title" id="title-houses">🏠 Casas & Imóveis</h3>
+        <section class="panel-box side-panel">
+            <h3 class="panel-header-title" id="title-houses">🏠 Casas</h3>
             <div id="houses-list" class="scrollable-content"></div>
         </section>
-
-        <section class="panel-box">
+        <section class="panel-box side-panel">
             <h3 class="panel-header-title" id="title-cars">🏎️ Carros & Veículos</h3>
             <div id="cars-list" class="scrollable-content"></div>
         </section>
-
-        <section class="panel-box">
-            <h3 class="panel-header-title" id="title-lifestyle">❤️ Encontros & Vida Social</h3>
+        <section class="panel-box side-panel">
+            <h3 class="panel-header-title" id="title-lifestyle">☕ Vida Social</h3>
             <div id="social-list" class="scrollable-content"></div>
         </section>
     </main>
 
-    <!-- LOCAL 3: LOJA MERCH COM IMAGEM DE CAPA -->
+    <!-- LOCAL 3: LOJA DE MERCH -->
     <main class="game-layout-wide location-section hidden" id="location-merch">
-        <div class="location-banner span-3-banner">
-            <img src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1600&q=80" alt="Merch Shop Banner" class="location-banner-img">
-            <div class="banner-overlay">
-                <h2 id="banner-merch-title">👕 Armazém Oficial de Merchandising</h2>
-            </div>
+        <div class="location-banner">
+            <img src="img/banner-merch.svg" alt="" class="location-banner-img">
+            <div class="banner-overlay"><h2 id="banner-merch-title">👕 Armazém Oficial de Merchandising</h2></div>
         </div>
-
-        <section class="panel-box" style="grid-column: span 3;">
-            <h3 class="panel-header-title" id="title-merch">👕 Lançar Produtos de Merchandising (€/s)</h3>
-            <p class="tab-subtext" id="subtext-merch">Gasta Euros para criar a tua marca de roupa e gerar rendimento passivo!</p>
-            <div id="merch-list" class="scrollable-content"></div>
+        <section class="panel-box full-width">
+            <h3 class="panel-header-title" id="title-merch"></h3>
+            <p class="tab-subtext" id="subtext-merch"></p>
+            <div id="merch-list" class="card-grid"></div>
         </section>
     </main>
 
-    <!-- LOCAL 4: MARKETING COM IMAGEM DE CAPA -->
+    <!-- LOCAL 4: MARKETING -->
     <main class="game-layout-wide location-section hidden" id="location-marketing">
-        <div class="location-banner span-3-banner">
-            <img src="https://images.unsplash.com/photo-1557804506-669a67965ba0?auto=format&fit=crop&w=1600&q=80" alt="Marketing Agency Banner" class="location-banner-img">
-            <div class="banner-overlay">
-                <h2 id="banner-marketing-title">📢 Agência de Marketing & Publicidade</h2>
-            </div>
+        <div class="location-banner">
+            <img src="img/banner-marketing.svg" alt="" class="location-banner-img">
+            <div class="banner-overlay"><h2 id="banner-marketing-title">📢 Agência de Marketing & Publicidade</h2></div>
         </div>
-
-        <section class="panel-box" style="grid-column: span 3;">
-            <h3 class="panel-header-title" id="title-marketing">📢 Campanhas de Anúncios & Patrocínios</h3>
-            <p class="tab-subtext" id="subtext-marketing">Investe em publicidade e parcerias para obter bónus temporários massivos de Views!</p>
-            <div id="marketing-list" class="scrollable-content"></div>
+        <section class="panel-box full-width">
+            <h3 class="panel-header-title" id="title-marketing"></h3>
+            <p class="tab-subtext" id="subtext-marketing"></p>
+            <div id="marketing-list" class="card-grid"></div>
         </section>
     </main>
 
-    <!-- DOCK DE GRAVAÇÃO -->
-    <div class="center-record-dock" id="record-dock">
-        <button class="record-btn-red" id="click-btn">
-            <span class="rec-title" id="rec-btn-title">RECORD / LIVE</span>
-            <span class="click-subtext" id="rec-btn-sub">CLICA PARA GERAR VIEWS</span>
-        </button>
-        <div class="event-banner" id="event-banner">🚀 VÍDEO VIRAL! VIEWS 5X (30s)</div>
-    </div>
-
-    <!-- RODAPÉ DE CONTROLOS -->
+    <!-- RODAPÉ -->
     <footer class="footer-controls">
-        <button class="btn-small" id="sound-btn">🔊 Efeitos: LIGADO</button>
-        <button class="btn-small" id="music-btn">🎵 Música: LIGADA</button>
-        <button class="btn-small" id="edit-profile-btn">👤 Editar Perfil</button>
-        <button class="btn-small" id="save-btn">💾 Guardar Jogo</button>
-        <button class="btn-small" id="reset-btn">🔄 Reiniciar Progresso</button>
+        <button class="btn-small" id="sound-btn">🔊</button>
+        <button class="btn-small" id="music-btn">🎵</button>
+        <button class="btn-small" id="edit-profile-btn">👤</button>
+        <button class="btn-small" id="save-btn">💾</button>
+        <button class="btn-small" id="reset-btn">🔄</button>
+        <label class="lang-selector">
+            <span>🌐</span>
+            <select id="lang-select" aria-label="Idioma / Language">
+                <option value="pt">Português 🇵🇹</option>
+                <option value="en">English 🇬🇧</option>
+            </select>
+        </label>
     </footer>
 
-    <!-- SELETOR DE IDIOMA CORNER -->
-    <div class="lang-selector-corner">
-        <span>🌐</span>
-        <select id="lang-select">
-            <option value="pt">Português 🇵🇹</option>
-            <option value="en">English 🇬🇧</option>
-        </select>
-    </div>
-
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="lang.js"></script>
     <script src="script.js"></script>
 </body>
 </html>

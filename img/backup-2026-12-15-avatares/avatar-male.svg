@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice"><defs><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><linearGradient id="desk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f1640"/><stop offset="1" stop-color="#0b051b"/></linearGradient></defs>
+    <!-- chair -->
+    <rect x="300" y="150" width="200" height="270" rx="40" fill="#111827"/><rect x="318" y="168" width="164" height="230" rx="30" fill="#38bdf8"/>
+    <rect x="345" y="168" width="110" height="230" rx="20" fill="#111827"/>
+    
+    <!-- body -->
+    <path d="M286 420 Q284 300 366 286 L434 286 Q516 300 514 420z" fill="#2563eb"/>
+    <path d="M344 292 Q400 350 456 292 L436 280 H364z" fill="#1d4ed8"/>
+    <path d="M380 240 h40 v44 q-20 20 -40 0z" fill="#dca766"/>
+    <path d="M378 312 V350 M422 312 V350" stroke="#e0f2fe" stroke-width="4" stroke-linecap="round"/>
+    <path d="M408 352 L388 378 H400 L394 398 L416 370 H403z" fill="#fbbf24"/>
+    <!-- head -->
+    <path d="M350 176 Q350 140 400 140 Q450 140 450 176 V212 Q448 242 420 256 Q400 264 380 256 Q352 242 350 212z" fill="#f1c27d"/>
+    <path d="M346 192 Q338 140 356 122 L350 102 L374 110 L382 86 L402 104 L424 84 L430 108 L454 102 L446 124 Q462 142 454 192 L446 166 L430 152 L416 164 L400 150 L384 164 L368 152 L354 168z" fill="#3b2314"/>
+    <path d="M368 190 L391 188 M409 188 L432 190" stroke="#3b2314" stroke-width="6" stroke-linecap="round"/>
+    <ellipse cx="381" cy="206" rx="6" ry="7.5" fill="#1f2937"/><ellipse cx="419" cy="206" rx="6" ry="7.5" fill="#1f2937"/>
+    <circle cx="383" cy="203" r="2" fill="#fff"/><circle cx="421" cy="203" r="2" fill="#fff"/>
+    <path d="M400 212 L396 222 H403" fill="none" stroke="#c98d4b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M382 233 Q402 248 420 230" fill="none" stroke="#7f1d1d" stroke-width="4" stroke-linecap="round"/>
+    <!-- headset -->
+    <path d="M344 200 Q344 120 400 118 Q456 120 456 200" fill="none" stroke="#111827" stroke-width="10"/>
+    <rect x="334" y="185" width="22" height="40" rx="10" fill="#111827"/><rect x="444" y="185" width="22" height="40" rx="10" fill="#111827"/>
+    <rect x="337" y="195" width="4" height="20" rx="2" fill="#38bdf8" filter="url(#glow)"/><rect x="459" y="195" width="4" height="20" rx="2" fill="#38bdf8" filter="url(#glow)"/>
+    <!-- desk -->
+    <rect x="0" y="400" width="800" height="100" fill="url(#desk)"/><rect x="0" y="398" width="800" height="6" fill="#c084fc" filter="url(#glow)"/>
+    <!-- hands + keyboard -->
+    <rect x="300" y="408" width="200" height="26" rx="6" fill="#111827"/>
+    <rect x="308" y="413" width="12" height="7" rx="2" fill="#ef4444"/><rect x="324" y="413" width="12" height="7" rx="2" fill="#f59e0b"/><rect x="340" y="413" width="12" height="7" rx="2" fill="#fbbf24"/><rect x="356" y="413" width="12" height="7" rx="2" fill="#34d399"/><rect x="372" y="413" width="12" height="7" rx="2" fill="#38bdf8"/><rect x="388" y="413" width="12" height="7" rx="2" fill="#6366f1"/><rect x="404" y="413" width="12" height="7" rx="2" fill="#c084fc"/><rect x="420" y="413" width="12" height="7" rx="2" fill="#f472b6"/><rect x="436" y="413" width="12" height="7" rx="2" fill="#ef4444"/><rect x="452" y="413" width="12" height="7" rx="2" fill="#f59e0b"/><rect x="468" y="413" width="12" height="7" rx="2" fill="#fbbf24"/><rect x="484" y="413" width="12" height="7" rx="2" fill="#34d399"/>
+    <ellipse cx="335" cy="405" rx="22" ry="12" fill="#f1c27d"/><ellipse cx="465" cy="405" rx="22" ry="12" fill="#f1c27d"/>
+    <!-- mic arm -->
+    <path d="M640 400 L600 300 L520 260" fill="none" stroke="#1f2937" stroke-width="8" stroke-linecap="round"/>
+    <rect x="490" y="235" width="36" height="58" rx="18" fill="#374151" transform="rotate(-30 508 264)"/>
+    <rect x="497" y="245" width="22" height="30" rx="10" fill="#6b7280" transform="rotate(-30 508 264)"/>
+    <!-- monitor edge (left) + can -->
+    <rect x="60" y="300" width="170" height="100" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="3"/>
+    <rect x="70" y="310" width="150" height="80" fill="#1e3a8a"/><polygon points="130,330 160,350 130,370" fill="#fbbf24"/>
+    <rect x="640" y="355" width="32" height="48" rx="6" fill="#34d399"/><rect x="640" y="368" width="32" height="12" fill="#0b051b"/></svg>
